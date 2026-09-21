@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>카드 등록 결과 | JDEND ERP</title>
+  <style>
+    :root{
+      --navy:#1B2D5B;--blue:#2B7FD4;--blue-l:#4A9DE8;--green:#10B981;--red:#EF4444;
+      --bg:#F7F9FC;--card:#fff;--text:#1E2430;--text2:#374151;--muted:#64748B;
+      --border:#E2E8F0;--r:10px;
+    }
+    @media(prefers-color-scheme:dark){:root{
+      --bg:#0F1624;--card:#1A2233;--text:#E2EAF4;--text2:#C7D4E8;--muted:#8899BB;--border:#2D3B55;
+    }}
+    [data-theme=dark]{--bg:#0F1624;--card:#1A2233;--text:#E2EAF4;--text2:#C7D4E8;--muted:#8899BB;--border:#2D3B55;}
+    [data-theme=light]{--bg:#F7F9FC;--card:#fff;--text:#1E2430;--text2:#374151;--muted:#64748B;--border:#E2E8F0;}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Malgun Gothic','Apple SD Gothic Neo',-apple-system,sans-serif;
+         background:var(--bg);color:var(--text);min-height:100vh;
+         display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px}
+    .card{background:var(--card);border-radius:16px;padding:40px 36px;
+          max-width:520px;width:100%;text-align:center;
+          box-shadow:0 8px 32px rgba(27,45,91,.12)}
+    .icon{width:72px;height:72px;border-radius:50%;margin:0 auto 20px;
+          display:flex;align-items:center;justify-content:center;font-size:2rem}
+    .icon-success{background:#D1FAE5;color:#065F46}
+    .icon-fail{background:#FEE2E2;color:#991B1B}
+    .icon-loading{background:#EBF3FD;color:#1D4ED8}
+    h1{font-size:1.4rem;font-weight:900;margin-bottom:10px}
+    .sub{font-size:.9rem;color:var(--muted);line-height:1.7;margin-bottom:24px}
+    .info-box{background:var(--bg);border:1px solid var(--border);border-radius:var(--r);
+              padding:16px 20px;margin-bottom:20px;text-align:left}
+    .info-row{display:flex;justify-content:space-between;gap:12px;padding:6px 0;
+              border-bottom:1px solid var(--border);font-size:.875rem}
+    .info-row:last-child{border-bottom:none}
+    .info-row .lbl{color:var(--muted);flex-shrink:0}
+    .info-row .val{font-weight:700;text-align:right;word-break:break-all}
+    .notice{background:#FFFBEB;border:1px solid #FDE68A;color:#92400E;
+            border-radius:var(--r);padding:14px 16px;font-size:.82rem;
+            line-height:1.8;text-align:left;margin-bottom:22px}
+    [data-theme=dark] .notice{background:#2A2416;border-color:#6B5A1F;color:#FCD34D}
+    @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .notice{background:#2A2416;border-color:#6B5A1F;color:#FCD34D}}
+    .btn{display:inline-block;padding:12px 26px;border-radius:var(--r);
+         font-size:.9rem;font-weight:800;border:none;cursor:pointer;
+         transition:all .2s;font-family:inherit;text-decoration:none;margin:4px}
+    .btn-primary{background:var(--blue);color:#fff}
+    .btn-primary:hover{background:var(--blue-l)}
+    .btn-out{border:2px solid var(--border);color:var(--text2);background:none}
+    .btn-out:hover{border-color:var(--blue);color:var(--blue)}
+    .spinner{width:48px;height:48px;border:4px solid var(--border);
+             border-top-color:var(--blue);border-radius:50%;
+             animation:spin 1s linear infinite;margin:0 auto 20px}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .logo{font-size:.9rem;font-weight:900;color:var(--navy);margin-bottom:32px;
+          display:flex;align-items:center;gap:8px;justify-content:center}
+    [data-theme=dark] .logo{color:#fff}
+    @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .logo{color:#fff}}
+  </style>
+</head>
+<body>
+  <div class="logo">
+    <svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+      <rect width="32" height="32" rx="6" fill="#2B7FD4"/>
+      <path d="M6 22l5-8 5 5 4-7 6 10" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="24" cy="10" r="3" fill="#A7F3D0"/>
+    </svg>
+    JDEND ERP
+  </div>
+
+  <div class="card">
+    <!-- 로딩 -->
+    <div id="state-loading">
+      <div class="spinner"></div>
+      <h1>카드 등록 결과 확인 중...</h1>
+      <p class="sub">잠시만 기다려주세요.</p>
+    </div>
+
+    <!-- 성공 -->
+    <div id="state-success" style="display:none">
+      <div class="icon icon-success">&#10003;</div>
+      <h1 style="color:#065F46" id="success-title">카드 등록이 완료되었습니다</h1>
+      <p class="sub" id="success-sub">정기결제가 정상적으로 시작되었습니다.<br>계정 정보는 1~2 영업일 내 이메일로 안내드립니다.</p>
+      <div class="info-box" id="success-info"></div>
+      <div class="notice" id="success-notice"></div>
+      <a href="#" id="manage-link" class="btn btn-primary">구독 관리 / 해지</a>
+      <a href="https://jdend.co.kr" class="btn btn-out">홈페이지로</a>
+    </div>
+
+    <!-- 실패 -->
+    <div id="state-fail" style="display:none">
+      <div class="icon icon-fail">&#10007;</div>
+      <h1 style="color:#991B1B">카드 등록에 실패했습니다</h1>
+      <p class="sub">카드 정보 또는 한도를 확인한 뒤 다시 시도해주세요.<br>문제가 계속되면 고객센터로 연락 주세요.</p>
+      <a href="https://jdend.co.kr/#pricing" class="btn btn-primary">다시 시도</a>
+      <a href="mailto:jdgp@jdgp.co.kr" class="btn btn-out">문의하기</a>
+    </div>
+
+    <!-- 대기 -->
+    <div id="state-pending" style="display:none">
+      <div class="icon icon-loading">&#9203;</div>
+      <h1>등록 처리 중입니다</h1>
+      <p class="sub">카드사 확인이 진행 중입니다.<br>잠시 후 새로고침해주세요.</p>
+      <button class="btn btn-primary" onclick="location.reload()">새로고침</button>
+      <a href="https://jdend.co.kr/subscription.html" class="btn btn-out">구독 관리</a>
+    </div>
+
+    <!-- 주문 없음 -->
+    <div id="state-notfound" style="display:none">
+      <div class="icon icon-fail">?</div>
+      <h1>등록 정보를 찾을 수 없습니다</h1>
+      <p class="sub">주문번호를 확인하거나 고객센터로 문의해주세요.</p>
+      <a href="https://jdend.co.kr" class="btn btn-primary">홈페이지로</a>
+      <a href="https://jdend.co.kr/subscription.html" class="btn btn-out">구독 관리</a>
+    </div>
+  </div>
+
+<script>
+  (function(){
+    try{
+      var t = localStorage.getItem('theme') ||
+              (window.matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', t);
+    }catch(e){}
+  })();
+
+  // 정기결제 백엔드 (Cloudflare Worker). Worker 배포 후 주소가 다르면 여기만 고치면 된다.
+  var BILLING_API = 'https://jdend-billing.jdgp.workers.dev';
+
+  function getParam(name){
+    var p = new URLSearchParams(location.search);
+    return p.get(name) || '';
+  }
+
+  // 월자동(CARD-BATCH)은 RESERVEDINDEX1/2 를 쓸 수 없으므로(매뉴얼 2.2 비고),
+  // 서버가 HOMEURL 에 orderId 를 실어 보내고 키움페이가 AUTOINFOFLAG=B 로
+  // 그 뒤에 "&오토키" 를 덧붙여 돌려준다. → ?orderId=SUBC...&<오토키>
+  var orderId = getParam('orderId') || getParam('ORDERNO') || getParam('RESERVEDINDEX1') || '';
+
+  function showState(id){
+    ['state-loading','state-success','state-fail','state-pending','state-notfound']
+      .forEach(function(s){
+        document.getElementById(s).style.display = (s === id) ? '' : 'none';
+      });
+  }
+
+  function renderSuccess(data){
+    var trial  = !!data.freeTrial;
+    var months = data.freeTrialMonths || 1;
+    var amount = data.amount ? Number(data.amount).toLocaleString() + '원 (VAT 포함)' : '-';
+
+    if (trial){
+      document.getElementById('success-title').textContent = '무료 체험이 시작되었습니다';
+      document.getElementById('success-sub').innerHTML =
+        '카드 등록이 완료되었으며, <strong>지금은 요금이 청구되지 않았습니다.</strong><br>' +
+        '계정 정보는 1~2 영업일 내 이메일로 안내드립니다.';
+    }
+
+    var rows = [
+      ['회사명',      data.companyName || '-'],
+      ['요금제',      data.planName || '-'],
+      ['월 구독료',   amount],
+      ['등록 카드',   ((data.cardName || '') + ' ' + (data.cardNoMasked || '')).trim() || '-']
+    ];
+    if (trial){
+      rows.push(['무료 체험', months + '개월 (요금 청구 없음)']);
+      rows.push(['첫 결제일', data.nextBillingDate || '-']);
+    }else{
+      rows.push(['다음 결제일', data.nextBillingDate || '-']);
+    }
+    rows.push(['주문번호', data.orderId || orderId]);
+
+    document.getElementById('success-info').innerHTML = rows.map(function(r){
+      return '<div class="info-row"><span class="lbl">' + r[0] +
+             '</span><span class="val">' + r[1] + '</span></div>';
+    }).join('');
+
+    document.getElementById('success-notice').innerHTML = trial
+      ? '<strong>정기결제 안내</strong><br>' +
+        '· 무료 체험 ' + months + '개월 동안은 요금이 청구되지 않습니다.<br>' +
+        '· <strong>' + (data.nextBillingDate || '체험 종료일') + '</strong>부터 등록하신 카드로 ' +
+          '<strong>' + amount + '</strong>이 매월 자동 결제됩니다.<br>' +
+        '· 첫 결제 3일 전에 이메일로 미리 안내드립니다.<br>' +
+        '· <strong>첫 결제일 전에 해지하시면 요금이 전혀 청구되지 않습니다.</strong> ' +
+          '아래 구독 관리에서 언제든 직접 해지하실 수 있습니다.'
+      : '<strong>정기결제 안내</strong><br>' +
+        '· 등록하신 카드로 <strong>매월 자동 결제</strong>됩니다.<br>' +
+        '· 결제 예정일 3일 전에 이메일로 미리 안내드립니다.<br>' +
+        '· 해지는 아래 <strong>구독 관리</strong>에서 언제든 직접 하실 수 있으며, ' +
+          '해지 즉시 다음 회차부터 청구되지 않습니다.';
+
+    var link = document.getElementById('manage-link');
+    link.href = data.manageToken
+      ? 'https://jdend.co.kr/subscription.html?token=' + encodeURIComponent(data.manageToken)
+      : 'https://jdend.co.kr/subscription.html';
+  }
+
+  async function checkResult(){
+    if (!orderId) { showState('state-notfound'); return; }
+
+    // 서버 통지가 리다이렉트보다 늦게 도착할 수 있으므로 최대 10초(2초 x 5회) 폴링
+    var maxRetry = 5, delay = 2000;
+
+    for (var i = 0; i < maxRetry; i++){
+      try{
+        var res  = await fetch(BILLING_API + '/api/billing/card/result?orderId='
+                               + encodeURIComponent(orderId));
+        var data = await res.json();
+
+        if (data.status === 'SUCCESS')       { renderSuccess(data); showState('state-success'); return; }
+        if (data.status === 'FAIL')          { showState('state-fail'); return; }
+        if (data.status === 'NOT_FOUND')     { showState('state-notfound'); return; }
+        if (data.status === 'CANCELED')      { showState('state-fail'); return; }
+        // PENDING: 재시도
+      }catch(e){ /* 네트워크 오류 시 계속 재시도 */ }
+
+      if (i < maxRetry - 1){
+        await new Promise(function(r){ setTimeout(r, delay); });
+      }
+    }
+    showState('state-pending');
+  }
+
+  checkResult();
+</script>
+</body>
+</html>

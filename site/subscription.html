@@ -1,0 +1,654 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>구독 관리 | JDEND ERP</title>
+  <style>
+    :root{
+      --navy:#1B2D5B;--blue:#2B7FD4;--blue-l:#4A9DE8;--green:#10B981;--red:#EF4444;
+      --bg:#F7F9FC;--bg2:#EEF3FA;--card:#fff;--text:#1E2430;--text2:#374151;--muted:#64748B;
+      --border:#E2E8F0;--r:10px;
+    }
+    @media(prefers-color-scheme:dark){:root{
+      --bg:#0F1624;--bg2:#141C2C;--card:#1A2233;--text:#E2EAF4;--text2:#C7D4E8;
+      --muted:#8899BB;--border:#2D3B55;
+    }}
+    [data-theme=dark]{--bg:#0F1624;--bg2:#141C2C;--card:#1A2233;--text:#E2EAF4;--text2:#C7D4E8;--muted:#8899BB;--border:#2D3B55;}
+    [data-theme=light]{--bg:#F7F9FC;--bg2:#EEF3FA;--card:#fff;--text:#1E2430;--text2:#374151;--muted:#64748B;--border:#E2E8F0;}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Malgun Gothic','Apple SD Gothic Neo',-apple-system,sans-serif;
+         background:var(--bg);color:var(--text);min-height:100vh;padding:32px 20px 60px}
+    .wrap{max-width:640px;margin:0 auto}
+    .logo{font-size:.95rem;font-weight:900;color:var(--navy);margin-bottom:26px;
+          display:flex;align-items:center;gap:8px;justify-content:center;text-decoration:none}
+    [data-theme=dark] .logo{color:#fff}
+    @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .logo{color:#fff}}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:14px;
+          padding:28px 26px;margin-bottom:18px;box-shadow:0 4px 20px rgba(27,45,91,.07)}
+    h1{font-size:1.35rem;font-weight:900;margin-bottom:8px}
+    h2{font-size:1.02rem;font-weight:800;margin-bottom:14px}
+    .sub{font-size:.87rem;color:var(--muted);line-height:1.75;margin-bottom:20px}
+    label{display:block;font-size:.82rem;font-weight:700;color:var(--text2);margin-bottom:6px}
+    input,select,textarea{width:100%;padding:11px 13px;border:1.5px solid var(--border);
+          border-radius:var(--r);background:var(--bg);color:var(--text);
+          font-size:.9rem;font-family:inherit;transition:border-color .15s}
+    input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue)}
+    .form-g{margin-bottom:14px}
+    .btn{display:inline-block;padding:12px 24px;border-radius:var(--r);
+         font-size:.9rem;font-weight:800;border:none;cursor:pointer;
+         font-family:inherit;text-decoration:none;transition:all .18s}
+    .btn:disabled{opacity:.55;cursor:not-allowed}
+    .btn-primary{background:var(--blue);color:#fff;width:100%}
+    .btn-primary:hover:not(:disabled){background:var(--blue-l)}
+    .btn-danger{background:var(--red);color:#fff}
+    .btn-danger:hover:not(:disabled){background:#DC2626}
+    .btn-out{border:1.5px solid var(--border);color:var(--text2);background:none}
+    .btn-out:hover{border-color:var(--blue);color:var(--blue)}
+    .badge{display:inline-block;padding:4px 11px;border-radius:99px;
+           font-size:.75rem;font-weight:800}
+    .b-active{background:#D1FAE5;color:#065F46}
+    .b-cancel{background:#F3F4F6;color:#6B7280}
+    .b-pending{background:#DBEAFE;color:#1D4ED8}
+    .b-susp{background:#FEE2E2;color:#991B1B}
+    .info-row{display:flex;justify-content:space-between;gap:14px;padding:9px 0;
+              border-bottom:1px solid var(--border);font-size:.875rem}
+    .info-row:last-child{border-bottom:none}
+    .info-row .lbl{color:var(--muted);flex-shrink:0}
+    .info-row .val{font-weight:700;text-align:right;word-break:break-all}
+    .notice{background:#FFFBEB;border:1px solid #FDE68A;color:#92400E;
+            border-radius:var(--r);padding:14px 16px;font-size:.82rem;line-height:1.8;margin-bottom:18px}
+    [data-theme=dark] .notice{background:#2A2416;border-color:#6B5A1F;color:#FCD34D}
+    @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .notice{background:#2A2416;border-color:#6B5A1F;color:#FCD34D}}
+    .err{background:#FEE2E2;border:1px solid #FCA5A5;color:#991B1B;
+         border-radius:var(--r);padding:12px 15px;font-size:.84rem;margin-bottom:16px;line-height:1.7}
+    [data-theme=dark] .err{background:#2C1618;border-color:#7F2426;color:#FCA5A5}
+    @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .err{background:#2C1618;border-color:#7F2426;color:#FCA5A5}}
+    .ok{background:#D1FAE5;border:1px solid #6EE7B7;color:#065F46;
+        border-radius:var(--r);padding:14px 16px;font-size:.86rem;margin-bottom:16px;line-height:1.75}
+    [data-theme=dark] .ok{background:#0F2A22;border-color:#1F6B52;color:#6EE7B7}
+    @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .ok{background:#0F2A22;border-color:#1F6B52;color:#6EE7B7}}
+    .tbl-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+    table{width:100%;border-collapse:collapse;font-size:.82rem;min-width:460px}
+    th,td{padding:9px 10px;text-align:left;border-bottom:1px solid var(--border);white-space:nowrap}
+    th{color:var(--muted);font-weight:700;background:var(--bg2)}
+    .foot{text-align:center;font-size:.79rem;color:var(--muted);line-height:1.9;margin-top:24px}
+    .foot a{color:var(--blue);text-decoration:none;font-weight:700}
+    .spinner{width:38px;height:38px;border:3.5px solid var(--border);border-top-color:var(--blue);
+             border-radius:50%;animation:spin .9s linear infinite;margin:24px auto}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .modal-ov{position:fixed;inset:0;background:rgba(15,22,36,.62);display:none;
+              align-items:center;justify-content:center;padding:20px;z-index:100}
+    .modal-ov.show{display:flex}
+    .modal-box{background:var(--card);border-radius:14px;padding:28px 26px;max-width:420px;width:100%}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <a href="https://jdend.co.kr" class="logo">
+    <svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+      <rect width="32" height="32" rx="6" fill="#2B7FD4"/>
+      <path d="M6 22l5-8 5 5 4-7 6 10" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="24" cy="10" r="3" fill="#A7F3D0"/>
+    </svg>
+    JDEND ERP
+  </a>
+
+  <!-- ── 로딩 ── -->
+  <div class="card" id="view-loading" style="display:none">
+    <div class="spinner"></div>
+    <p class="sub" style="text-align:center;margin:0">구독 정보를 불러오는 중입니다...</p>
+  </div>
+
+  <!-- ── 본인확인(조회) ── -->
+  <div class="card" id="view-login">
+    <h1>구독 관리</h1>
+    <p class="sub">
+      카드 등록 시 입력하신 <strong>이메일</strong>과 <strong>연락처</strong>를 입력하시면
+      등록된 결제 카드 확인, 결제 내역 조회, 구독 해지를 하실 수 있습니다.
+    </p>
+    <div class="err" id="login-err" style="display:none"></div>
+    <div class="form-g">
+      <label for="in-email">이메일</label>
+      <input type="email" id="in-email" placeholder="example@company.com" maxlength="100" autocomplete="email">
+    </div>
+    <div class="form-g">
+      <label for="in-phone">연락처</label>
+      <input type="tel" id="in-phone" placeholder="010-0000-0000" maxlength="20" autocomplete="tel">
+    </div>
+    <button class="btn btn-primary" id="btn-lookup" onclick="doLookup()">내 구독 조회</button>
+    <p class="foot" style="margin-top:18px">
+      카드 등록 완료 메일의 <strong>구독 관리</strong> 링크로 접속하시면 바로 조회됩니다.
+    </p>
+
+    <div style="border-top:1px solid var(--border);margin:22px 0 0;padding-top:20px">
+      <h2 style="margin-bottom:8px">처음 이용하시나요?</h2>
+      <p class="sub" style="margin-bottom:14px">
+        아직 구독하지 않으셨다면 아래에서 바로 신청하실 수 있습니다.<br>
+        카드를 한 번 등록하시면 <strong>매월 자동결제</strong>됩니다.
+      </p>
+      <button class="btn btn-out" style="width:100%" onclick="openSubscribe()">구독하기 (월 자동결제)</button>
+    </div>
+  </div>
+
+  <!-- ── 구독 상세 ── -->
+  <div id="view-detail" style="display:none">
+    <div class="ok" id="detail-ok" style="display:none"></div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap">
+        <h1 style="margin:0">구독 정보</h1>
+        <span class="badge" id="d-status"></span>
+      </div>
+      <div id="d-info"></div>
+    </div>
+
+    <div class="card">
+      <h2>등록된 결제 카드</h2>
+      <div id="d-card"></div>
+      <p class="sub" style="margin:14px 0 0;font-size:.8rem">
+        카드번호는 마스킹 처리되어 저장되며, 실제 카드정보는 키움페이(PG사)가 보관합니다.<br>
+        카드를 변경하시려면 현재 구독을 해지한 뒤 새 카드로 다시 등록해주세요.
+      </p>
+    </div>
+
+    <div class="card">
+      <h2>결제 내역</h2>
+      <div class="tbl-scroll">
+        <table>
+          <thead>
+            <tr><th>회차</th><th>결제일시</th><th>금액</th><th>상태</th><th>주문번호</th></tr>
+          </thead>
+          <tbody id="d-charges"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 구독하기 -->
+    <div class="card" id="d-subscribe-box">
+      <h2>구독하기 (월 자동결제)</h2>
+      <p class="sub" id="subscribe-desc" style="margin-bottom:16px">
+        카드를 한 번 등록하시면 매월 자동으로 결제됩니다.
+      </p>
+      <button class="btn btn-primary" onclick="openSubscribe()">구독하기</button>
+    </div>
+
+    <!-- 해지 -->
+    <div class="card" id="d-cancel-box" data-anchor="cancel">
+      <h2>구독 해지</h2>
+      <div class="notice">
+        <strong>해지 시 이렇게 처리됩니다</strong><br>
+        · 등록된 카드 정보(결제키)가 <strong>즉시 폐기</strong>되어 다음 회차부터 청구되지 않습니다.<br>
+        · <strong>무료 체험 중(첫 결제 전)에 해지하시면 요금이 전혀 청구되지 않습니다.</strong><br>
+        · 이미 결제하신 기간까지는 <strong>그대로 서비스를 이용</strong>하실 수 있습니다.<br>
+        · 잔여 기간 환불은 <a href="https://jdend.co.kr" style="color:inherit;font-weight:800">환불정책</a>에 따라 별도 요청하실 수 있습니다.<br>
+        · 해지 후에도 언제든 새로 구독하실 수 있습니다.
+      </div>
+      <button class="btn btn-danger" style="width:100%" onclick="openCancel()">구독 해지하기</button>
+    </div>
+
+    <div style="text-align:center;margin-top:6px">
+      <a href="https://jdend.co.kr" class="btn btn-out">홈페이지로 돌아가기</a>
+    </div>
+  </div>
+
+  <div class="foot">
+    주식회사 제이디엔드 &nbsp;|&nbsp; 고객센터 <a href="tel:0269250516">02-6925-0516</a>
+    &nbsp;|&nbsp; <a href="mailto:jdgp@jdgp.co.kr">jdgp@jdgp.co.kr</a><br>
+    평일 09:00 ~ 18:00
+  </div>
+</div>
+
+<!-- 구독하기 모달 -->
+<div class="modal-ov" id="modal-subscribe">
+  <div class="modal-box" style="max-width:460px;max-height:90vh;overflow-y:auto">
+    <h2 style="margin-bottom:10px">구독 신청 (월 자동결제)</h2>
+    <p class="sub" style="margin-bottom:16px">
+      정보를 입력하시면 카드 등록창이 열립니다.
+      등록 후 매월 자동으로 결제됩니다.
+    </p>
+    <div class="err" id="sub-err" style="display:none"></div>
+
+    <div class="form-g">
+      <label for="s-plan">요금제</label>
+      <select id="s-plan" onchange="onSubPlanChange()">
+        <option value="Standard:100000" selected>JDEND ERP — 월 100,000원 (차량 대수 무관)</option>
+      </select>
+    </div>
+    <div class="form-g">
+      <label for="s-company">회사명</label>
+      <input type="text" id="s-company" placeholder="(주)○○렌터카" maxlength="100">
+    </div>
+    <div class="form-g">
+      <label for="s-name">신청자명</label>
+      <input type="text" id="s-name" placeholder="홍길동" maxlength="50">
+    </div>
+    <div class="form-g">
+      <label for="s-email">이메일</label>
+      <input type="email" id="s-email" placeholder="example@company.com" maxlength="100">
+    </div>
+    <div class="form-g">
+      <label for="s-phone">연락처</label>
+      <input type="tel" id="s-phone" placeholder="010-0000-0000" maxlength="20">
+    </div>
+
+    <div class="notice">
+      <strong>정기결제(자동결제) 안내</strong><br>
+      · 결제 금액: <strong id="s-notice-amount">월 100,000원</strong> (VAT 포함)<br>
+      · 결제 주기: <strong>매월 1회 자동결제</strong><br>
+      · 무료 체험: 첫 1개월 무료 — 체험 기간에는 요금이 청구되지 않습니다<br>
+      · 카드 등록 시 카드정보는 결제대행사(키움페이)가 보관하며,
+        당사는 결제키와 마스킹된 카드번호만 보관합니다.<br>
+      · 해지: 이 페이지에서 언제든 <strong>직접 즉시 해지</strong> 가능하며,
+        해지 시 다음 회차부터 청구되지 않습니다.
+    </div>
+
+    <div style="display:flex;align-items:flex-start;gap:9px;margin-bottom:16px;font-size:.8rem;color:var(--muted)">
+      <input type="checkbox" id="s-agree" style="width:auto;margin-top:3px">
+      <label for="s-agree" style="font-weight:400;margin:0">
+        위 <strong>정기결제 조건(금액·주기·해지방법)</strong>을 확인하였으며
+        <strong>매월 자동결제</strong>에 동의합니다.
+      </label>
+    </div>
+
+    <button class="btn btn-primary" id="btn-subscribe-do" onclick="doSubscribe()"
+            style="margin-bottom:8px">결제창 열기</button>
+    <button class="btn btn-out" style="width:100%" onclick="closeSubscribe()">취소</button>
+  </div>
+</div>
+
+<!-- 해지 확인 모달 -->
+<div class="modal-ov" id="modal-cancel">
+  <div class="modal-box">
+    <h2 style="margin-bottom:10px">구독을 해지하시겠습니까?</h2>
+    <p class="sub" style="margin-bottom:16px">
+      해지하시면 다음 회차부터 자동결제가 청구되지 않습니다.<br>
+      이 작업은 되돌릴 수 없습니다.
+    </p>
+    <div class="err" id="cancel-err" style="display:none"></div>
+    <div class="form-g">
+      <label for="cancel-reason">해지 사유 (선택)</label>
+      <select id="cancel-reason">
+        <option value="서비스 미사용">서비스를 사용하지 않게 되어서</option>
+        <option value="기능 부족">필요한 기능이 부족해서</option>
+        <option value="가격 부담">가격이 부담되어서</option>
+        <option value="타 서비스 이용">다른 서비스를 이용하게 되어서</option>
+        <option value="기타">기타</option>
+      </select>
+    </div>
+    <button class="btn btn-danger" style="width:100%;margin-bottom:8px" id="btn-cancel-do" onclick="doCancel()">
+      해지 확정
+    </button>
+    <button class="btn btn-out" style="width:100%" onclick="closeCancel()">돌아가기</button>
+  </div>
+</div>
+
+<script>
+  (function(){
+    try{
+      var t = localStorage.getItem('theme') ||
+              (window.matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', t);
+    }catch(e){}
+  })();
+
+  // 정기결제 백엔드 (Cloudflare Worker). Worker 배포 후 주소가 다르면 여기만 고치면 된다.
+  var BILLING_API = 'https://jdend-billing.jdgp.workers.dev';
+  var API         = BILLING_API + '/api/billing';
+  var current = null;   // 현재 표시 중인 구독
+
+  function $(id){ return document.getElementById(id); }
+  function show(view){
+    ['view-loading','view-login','view-detail'].forEach(function(v){
+      $(v).style.display = (v === view) ? '' : 'none';
+    });
+  }
+  function esc(s){
+    return String(s == null ? '' : s)
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+      .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  }
+  function won(n){ return (n || n === 0) ? Number(n).toLocaleString() + '원' : '-'; }
+  function dash(s){ return (s && String(s).trim()) ? s : '-'; }
+
+  // ── 조회 ────────────────────────────────────
+  async function doLookup(){
+    var email = $('in-email').value.trim();
+    var phone = $('in-phone').value.trim();
+    var err   = $('login-err');
+    err.style.display = 'none';
+
+    if (!email || !phone){
+      err.textContent = '이메일과 연락처를 모두 입력해주세요.';
+      err.style.display = '';
+      return;
+    }
+
+    var btn = $('btn-lookup');
+    btn.disabled = true;
+    btn.textContent = '조회 중...';
+
+    try{
+      var res  = await fetch(API + '/lookup', {
+        method : 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body   : JSON.stringify({ email: email, phone: phone })
+      });
+      var data = await res.json();
+
+      if (!res.ok){
+        err.textContent = data.message || '구독 정보를 찾을 수 없습니다.';
+        err.style.display = '';
+        return;
+      }
+
+      // 구독 중 > 결제실패 > 등록대기 > 해지 순으로 우선 표시
+      // (재신청 등으로 여러 건이 있을 때 해지해야 할 건이 가려지지 않도록)
+      var rank = { ACTIVE: 0, SUSPENDED: 1, PENDING_CARD: 2, CANCELED: 3 };
+      var sorted = data.slice().sort(function(a, b){
+        var ra = rank[a.status]; var rb = rank[b.status];
+        if (ra === undefined) ra = 9;
+        if (rb === undefined) rb = 9;
+        return ra - rb;   // 동순위는 서버 정렬(최신순) 유지
+      });
+      render(sorted[0]);
+
+    }catch(e){
+      err.textContent = '조회 중 오류가 발생했습니다. 잠시 후 다시 시도해주세요.';
+      err.style.display = '';
+    }finally{
+      btn.disabled = false;
+      btn.textContent = '내 구독 조회';
+    }
+  }
+
+  async function loadByToken(token){
+    show('view-loading');
+    try{
+      var res  = await fetch(API + '/detail?token=' + encodeURIComponent(token));
+      var data = await res.json();
+      if (!res.ok){
+        show('view-login');
+        $('login-err').textContent = data.message || '구독 정보를 찾을 수 없습니다. 이메일과 연락처로 조회해주세요.';
+        $('login-err').style.display = '';
+        return;
+      }
+      render(data);
+    }catch(e){
+      show('view-login');
+    }
+  }
+
+  // ── 렌더 ────────────────────────────────────
+  function render(sub){
+    current = sub;
+
+    var badgeCls = {
+      ACTIVE       : 'b-active',
+      CANCELED     : 'b-cancel',
+      PENDING_CARD : 'b-pending',
+      SUSPENDED    : 'b-susp'
+    }[sub.status] || 'b-pending';
+
+    var badge = $('d-status');
+    badge.className = 'badge ' + badgeCls;
+    badge.textContent = sub.statusLabel || sub.status;
+
+    var rows = [
+      ['회사명',   dash(sub.companyName)],
+      ['신청자',   dash(sub.applicantName)],
+      ['이메일',   dash(sub.email)],
+      ['연락처',   dash(sub.phone)],
+      ['요금제',   dash(sub.planName)],
+      ['월 구독료', won(sub.amount) + ' (VAT 포함)']
+    ];
+
+    if (sub.status === 'CANCELED'){
+      rows.push(['해지일시', dash(sub.canceledAt)]);
+      rows.push(['서비스 이용 종료일', dash(sub.serviceEndDate)]);
+    }else{
+      // 결제 이력이 아직 없으면 무료 체험 중 (첫 결제 전)
+      var beforeFirst = !sub.lastBilledAt && !(sub.charges || []).some(function(c){
+        return c.status === 'SUCCESS';
+      });
+      rows.push(['결제 주기', sub.billingDay ? ('매월 ' + sub.billingDay + '일 자동결제') : '-']);
+      if (beforeFirst){
+        rows.push(['현재 상태', '무료 체험 중 — 아직 요금이 청구되지 않았습니다']);
+        rows.push(['첫 결제일', dash(sub.nextBillingDate)]);
+      }else{
+        rows.push(['다음 결제일', dash(sub.nextBillingDate)]);
+        rows.push(['최근 결제', dash(sub.lastBilledAt)]);
+      }
+    }
+
+    $('d-info').innerHTML = rows.map(function(r){
+      return '<div class="info-row"><span class="lbl">' + esc(r[0]) +
+             '</span><span class="val">' + esc(r[1]) + '</span></div>';
+    }).join('');
+
+    // 카드
+    if (sub.status === 'CANCELED'){
+      $('d-card').innerHTML =
+        '<div class="info-row"><span class="lbl">등록 카드</span>' +
+        '<span class="val">해지 시 폐기되었습니다</span></div>';
+    }else{
+      $('d-card').innerHTML =
+        '<div class="info-row"><span class="lbl">카드사</span><span class="val">' +
+          esc(dash(sub.cardName)) + '</span></div>' +
+        '<div class="info-row"><span class="lbl">카드번호</span><span class="val">' +
+          esc(dash(sub.cardNoMasked)) + '</span></div>' +
+        '<div class="info-row"><span class="lbl">등록일시</span><span class="val">' +
+          esc(dash(sub.cardRegisteredAt)) + '</span></div>';
+    }
+
+    // 결제 내역
+    var charges = sub.charges || [];
+    $('d-charges').innerHTML = charges.length
+      ? charges.map(function(c){
+          var label = { SUCCESS:'결제완료', FAIL:'실패', CANCEL:'취소', PENDING:'대기' }[c.status] || c.status;
+          return '<tr>' +
+            '<td>' + esc(c.seq) + '회차</td>' +
+            '<td>' + esc(dash(c.billedAt)) + '</td>' +
+            '<td>' + esc(won(c.amount)) + '</td>' +
+            '<td>' + esc(label) + '</td>' +
+            '<td>' + esc(dash(c.orderId)) + '</td>' +
+          '</tr>';
+        }).join('')
+      : '<tr><td colspan="5" style="text-align:center;color:var(--muted)">결제 내역이 없습니다.</td></tr>';
+
+    // 해지 박스는 해지 가능한 상태에서만 노출
+    $('d-cancel-box').style.display = (sub.status === 'CANCELED') ? 'none' : '';
+
+    // 구독하기 박스 안내 문구를 상태에 맞게
+    $('subscribe-desc').innerHTML = (sub.status === 'CANCELED')
+      ? '해지하신 구독은 다시 살릴 수 없지만, <strong>새로 구독</strong>하실 수 있습니다.<br>'
+        + '카드사 인증창에서 결제하시면 즉시 등록됩니다.'
+      : '요금제를 바꾸거나 구독을 추가하시려면 아래에서 신청하실 수 있습니다.<br>'
+        + '카드사 인증창에서 결제하시면 즉시 등록됩니다.';
+
+    show('view-detail');
+    window.scrollTo(0, 0);
+    handleCancelAnchor();
+  }
+
+  // ── 구독하기 ────────────────────────────────
+  function onSubPlanChange(){
+    var amt = parseInt($('s-plan').value.split(':')[1], 10) || 0;
+    $('s-notice-amount').textContent = '월 ' + amt.toLocaleString() + '원';
+  }
+
+  function openSubscribe(){
+    $('sub-err').style.display = 'none';
+    $('s-agree').checked = false;
+
+    // 조회된 구독이 있으면 그 정보를 미리 채워준다 (재구독 편의)
+    if (current){
+      if (!$('s-company').value) $('s-company').value = current.companyName === '-' ? '' : (current.companyName || '');
+      if (!$('s-name').value)    $('s-name').value    = current.applicantName === '-' ? '' : (current.applicantName || '');
+      if (!$('s-email').value)   $('s-email').value   = current.email === '-' ? '' : (current.email || '');
+    }
+    onSubPlanChange();
+    $('modal-subscribe').classList.add('show');
+  }
+
+  function closeSubscribe(){
+    $('modal-subscribe').classList.remove('show');
+  }
+
+  async function doSubscribe(){
+    var err = $('sub-err');
+    err.style.display = 'none';
+
+    var parts   = $('s-plan').value.split(':');
+    var plan    = parts[0];
+    var amount  = parseInt(parts[1], 10);
+    var company = $('s-company').value.trim();
+    var name    = $('s-name').value.trim();
+    var email   = $('s-email').value.trim();
+    var phone   = $('s-phone').value.trim();
+
+    function fail(msg){ err.textContent = msg; err.style.display = ''; }
+
+    if (!company) return fail('회사명을 입력해주세요.');
+    if (!name)    return fail('신청자명을 입력해주세요.');
+    if (!email)   return fail('이메일을 입력해주세요.');
+    if (!phone)   return fail('연락처를 입력해주세요.');
+    if (!$('s-agree').checked) return fail('결제 조건에 동의해주세요.');
+
+    var btn = $('btn-subscribe-do');
+    btn.disabled = true;
+    btn.textContent = '결제창 준비 중...';
+
+    try{
+      var res = await fetch(API + '/card/register', {
+        method : 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body   : JSON.stringify({
+          applicantName : name,
+          companyName   : company,
+          email         : email,
+          phone         : phone,
+          planName      : plan,
+          amount        : amount,
+          agreeRecurring: true,
+          isMobile      : /iPhone|iPad|iPod|Android/i.test(navigator.userAgent),
+          mode          : 'subscription'   // 정기과금(빌링키 발급) - 매월 자동결제
+        })
+      });
+      var data = await res.json();
+      if (!res.ok) throw new Error(data.message || ('결제창 준비 실패 (' + res.status + ')'));
+
+      // 키움페이 결제창으로 form POST
+      var form = document.createElement('form');
+      form.method = 'POST';
+      form.action = data.payUrl;
+      form.acceptCharset = 'UTF-8';
+      Object.keys(data.params).forEach(function(k){
+        var i = document.createElement('input');
+        i.type = 'hidden'; i.name = k; i.value = data.params[k];
+        form.appendChild(i);
+      });
+      document.body.appendChild(form);
+      form.submit();
+
+    }catch(e){
+      fail(e.message || '결제창을 여는 중 오류가 발생했습니다.');
+      btn.disabled = false;
+      btn.textContent = '결제창 열기';
+    }
+  }
+
+  // ── 해지 ────────────────────────────────────
+  function openCancel(){
+    $('cancel-err').style.display = 'none';
+    $('modal-cancel').classList.add('show');
+  }
+  function closeCancel(){
+    $('modal-cancel').classList.remove('show');
+  }
+
+  async function doCancel(){
+    if (!current || !current.manageToken){
+      $('cancel-err').textContent = '구독 정보가 없습니다. 다시 조회해주세요.';
+      $('cancel-err').style.display = '';
+      return;
+    }
+
+    var btn = $('btn-cancel-do');
+    btn.disabled = true;
+    btn.textContent = '처리 중...';
+
+    try{
+      var res = await fetch(API + '/cancel', {
+        method : 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body   : JSON.stringify({
+          manageToken: current.manageToken,
+          reason     : $('cancel-reason').value
+        })
+      });
+      var data = await res.json();
+
+      if (!res.ok){
+        $('cancel-err').textContent = data.message || '해지 처리에 실패했습니다.';
+        $('cancel-err').style.display = '';
+        return;
+      }
+
+      closeCancel();
+      render(data);
+      var ok = $('detail-ok');
+      ok.innerHTML = '<strong>구독이 해지되었습니다.</strong><br>' +
+        '다음 회차부터 자동결제가 청구되지 않으며, 등록하셨던 카드 정보는 폐기되었습니다.<br>' +
+        '서비스는 ' + esc(dash(data.serviceEndDate)) + '까지 이용하실 수 있습니다. ' +
+        '확인 메일을 발송해드렸습니다.';
+      ok.style.display = '';
+      window.scrollTo(0, 0);
+
+    }catch(e){
+      $('cancel-err').textContent = '해지 처리 중 오류가 발생했습니다. 고객센터로 문의해주세요.';
+      $('cancel-err').style.display = '';
+    }finally{
+      btn.disabled = false;
+      btn.textContent = '해지 확정';
+    }
+  }
+
+  // Enter 로 조회
+  ['in-email','in-phone'].forEach(function(id){
+    $(id).addEventListener('keydown', function(e){
+      if (e.key === 'Enter') doLookup();
+    });
+  });
+
+  // #cancel 로 들어온 경우 해지 영역으로 이동시킨다.
+  function handleCancelAnchor(){
+    if (location.hash !== '#cancel') return;
+    var box = $('d-cancel-box');
+    if (box && box.style.display !== 'none' && $('view-detail').style.display !== 'none'){
+      box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }
+
+  // 관리 토큰이 있으면 바로 조회
+  (function init(){
+    var token = new URLSearchParams(location.search).get('token');
+    if (token) { loadByToken(token); return; }
+
+    show('view-login');
+
+    // 해지 링크로 들어온 경우 먼저 본인확인이 필요하다는 것을 안내
+    if (location.hash === '#cancel'){
+      var err = $('login-err');
+      err.innerHTML = '<strong>구독 해지</strong><br>'
+        + '해지하려면 먼저 본인확인이 필요합니다. 가입 시 입력하신 이메일과 연락처로 조회해 주세요.';
+      err.style.background = 'var(--bg2)';
+      err.style.borderColor = 'var(--border)';
+      err.style.color = 'var(--text2)';
+      err.style.display = '';
+      $('in-email').focus();
+    }
+  })();
+</script>
+</body>
+</html>

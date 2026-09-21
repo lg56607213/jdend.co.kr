@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>결제 결과 | JDEND ERP</title>
+  <style>
+    :root{
+      --navy:#1B2D5B;--blue:#2B7FD4;--blue-l:#4A9DE8;--green:#10B981;--red:#EF4444;
+      --bg:#F7F9FC;--card:#fff;--text:#1E2430;--text2:#374151;--muted:#64748B;
+      --border:#E2E8F0;--r:10px;
+    }
+    @media(prefers-color-scheme:dark){:root{
+      --bg:#0F1624;--card:#1A2233;--text:#E2EAF4;--text2:#C7D4E8;--muted:#8899BB;--border:#2D3B55;
+    }}
+    [data-theme=dark]{--bg:#0F1624;--card:#1A2233;--text:#E2EAF4;--text2:#C7D4E8;--muted:#8899BB;--border:#2D3B55;}
+    [data-theme=light]{--bg:#F7F9FC;--card:#fff;--text:#1E2430;--text2:#374151;--muted:#64748B;--border:#E2E8F0;}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Malgun Gothic','Apple SD Gothic Neo',-apple-system,sans-serif;
+         background:var(--bg);color:var(--text);min-height:100vh;
+         display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px}
+    .card{background:var(--card);border-radius:16px;padding:40px 36px;
+          max-width:480px;width:100%;text-align:center;
+          box-shadow:0 8px 32px rgba(27,45,91,.12)}
+    .icon{width:72px;height:72px;border-radius:50%;margin:0 auto 20px;
+          display:flex;align-items:center;justify-content:center;font-size:2rem}
+    .icon-success{background:#D1FAE5}
+    .icon-fail{background:#FEE2E2}
+    .icon-loading{background:#EBF3FD}
+    h1{font-size:1.4rem;font-weight:900;margin-bottom:10px}
+    .sub{font-size:.9rem;color:var(--muted);line-height:1.7;margin-bottom:28px}
+    .info-box{background:var(--bg);border:1px solid var(--border);border-radius:var(--r);
+              padding:16px 20px;margin-bottom:24px;text-align:left}
+    .info-row{display:flex;justify-content:space-between;padding:5px 0;
+              border-bottom:1px solid var(--border);font-size:.875rem}
+    .info-row:last-child{border-bottom:none}
+    .info-row .lbl{color:var(--muted)}
+    .info-row .val{font-weight:700}
+    .btn{display:inline-block;padding:12px 28px;border-radius:var(--r);
+         font-size:.9rem;font-weight:800;border:none;cursor:pointer;
+         transition:all .2s;font-family:inherit;text-decoration:none}
+    .btn-primary{background:var(--blue);color:#fff}
+    .btn-primary:hover{background:var(--blue-l)}
+    .btn-out{border:2px solid var(--border);color:var(--text2);background:none;margin-left:8px}
+    .btn-out:hover{border-color:var(--blue);color:var(--blue)}
+    .spinner{width:48px;height:48px;border:4px solid var(--border);
+             border-top-color:var(--blue);border-radius:50%;
+             animation:spin 1s linear infinite;margin:0 auto 20px}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .logo{font-size:.9rem;font-weight:900;color:var(--navy);margin-bottom:32px;
+          display:flex;align-items:center;gap:8px;justify-content:center}
+    [data-theme=dark] .logo{color:#fff}
+  </style>
+</head>
+<body>
+  <div class="logo">
+    <svg width="28" height="28" viewBox="0 0 32 32" fill="none">
+      <rect width="32" height="32" rx="6" fill="#2B7FD4"/>
+      <path d="M6 22l5-8 5 5 4-7 6 10" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="24" cy="10" r="3" fill="#A7F3D0"/>
+    </svg>
+    JDEND ERP
+  </div>
+
+  <div class="card" id="card">
+    <!-- 로딩 상태 -->
+    <div id="state-loading">
+      <div class="spinner"></div>
+      <h1>결제 결과 확인 중...</h1>
+      <p class="sub">잠시만 기다려주세요.</p>
+    </div>
+
+    <!-- 성공 상태 -->
+    <div id="state-success" style="display:none">
+      <div class="icon icon-success">&#10003;</div>
+      <h1 style="color:#065F46">결제가 완료되었습니다!</h1>
+      <p class="sub">담당자가 검토 후 1~2영업일 내<br>계정 정보를 이메일로 안내드리겠습니다.</p>
+      <div class="info-box" id="success-info"></div>
+      <a href="https://jdend.co.kr" class="btn btn-primary">홈페이지로 돌아가기</a>
+    </div>
+
+    <!-- 실패/취소 상태 -->
+    <div id="state-fail" style="display:none">
+      <div class="icon icon-fail">&#10007;</div>
+      <h1 style="color:#991B1B">결제에 실패했습니다</h1>
+      <p class="sub">결제가 완료되지 않았습니다.<br>다시 시도하거나 문의해주세요.</p>
+      <a href="https://jdend.co.kr/#pricing" class="btn btn-primary">다시 시도</a>
+      <a href="mailto:lg56607213@gmail.com" class="btn btn-out">문의하기</a>
+    </div>
+
+    <!-- 대기 상태 (결제창을 닫은 경우 등) -->
+    <div id="state-pending" style="display:none">
+      <div class="icon icon-loading">&#9203;</div>
+      <h1>결제 처리 중...</h1>
+      <p class="sub">결제 처리가 진행 중입니다.<br>잠시 후 이 페이지를 새로고침해주세요.</p>
+      <button class="btn btn-primary" onclick="location.reload()">새로고침</button>
+      <a href="https://jdend.co.kr" class="btn btn-out">홈페이지</a>
+    </div>
+
+    <!-- 주문 없음 -->
+    <div id="state-notfound" style="display:none">
+      <div class="icon icon-fail">?</div>
+      <h1>결제 정보를 찾을 수 없습니다</h1>
+      <p class="sub">주문 번호를 확인하거나 문의해주세요.</p>
+      <a href="https://jdend.co.kr" class="btn btn-primary">홈페이지로</a>
+    </div>
+  </div>
+
+<script>
+  // 테마 적용
+  (function(){
+    var t=localStorage.getItem('theme')||(window.matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
+    document.documentElement.setAttribute('data-theme',t);
+  })();
+
+  var ERP_API = 'https://rentcarerp.com';
+
+  // URL 파라미터에서 orderId 추출 (RESERVEDINDEX1 또는 orderId)
+  function getParam(name) {
+    var p = new URLSearchParams(location.search);
+    return p.get(name) || '';
+  }
+
+  var orderId = getParam('RESERVEDINDEX1') || getParam('orderId') || getParam('ORDERNO') || '';
+
+  function showState(id) {
+    ['state-loading','state-success','state-fail','state-pending','state-notfound'].forEach(function(s){
+      document.getElementById(s).style.display = (s === id) ? '' : 'none';
+    });
+  }
+
+  function renderSuccessInfo(data) {
+    var box = document.getElementById('success-info');
+    var rows = [
+      ['회사명',   data.companyName || '-'],
+      ['요금제',   data.planName    || '-'],
+      ['결제금액', data.amount ? Number(data.amount).toLocaleString() + '원' : '-'],
+      ['주문번호', data.orderId || orderId],
+    ];
+    box.innerHTML = rows.map(function(r){
+      return '<div class="info-row"><span class="lbl">' + r[0] + '</span><span class="val">' + r[1] + '</span></div>';
+    }).join('');
+  }
+
+  async function checkResult() {
+    if (!orderId) {
+      showState('state-notfound');
+      return;
+    }
+
+    // 키움페이가 결과페이지 redirect 시 통지보다 먼저 도착할 수 있으므로
+    // 최대 8초(2초 × 4회) 폴링
+    var maxRetry = 4;
+    var delay    = 2000;
+
+    for (var i = 0; i < maxRetry; i++) {
+      try {
+        var res  = await fetch(ERP_API + '/api/subscription/kiwoom/result?orderId=' + encodeURIComponent(orderId));
+        var data = await res.json();
+        var status = data.status;
+
+        if (status === 'SUCCESS') {
+          renderSuccessInfo(data);
+          showState('state-success');
+          return;
+        } else if (status === 'FAIL') {
+          showState('state-fail');
+          return;
+        } else if (status === 'CANCEL') {
+          showState('state-fail');
+          return;
+        } else if (status === 'NOT_FOUND') {
+          showState('state-notfound');
+          return;
+        }
+        // PENDING: 재시도
+      } catch(e) {
+        // 네트워크 오류 시도 계속
+      }
+
+      if (i < maxRetry - 1) {
+        await new Promise(function(r){ setTimeout(r, delay); });
+      }
+    }
+
+    // 최대 재시도 초과 → 대기 상태 표시
+    showState('state-pending');
+  }
+
+  checkResult();
+</script>
+</body>
+</html>
