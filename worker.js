@@ -1,7 +1,8 @@
 /* 제이디엔드 홈페이지 Worker
    ==========================================================================
-   정적 파일은 Cloudflare Assets 가 먼저 처리한다 (wrangler.jsonc 의 assets).
-   자산에 없는 주소만 이 Worker 로 들어온다 → 지금은 /api/contact 하나뿐이다.
+   모든 요청이 먼저 이 Worker 로 들어온다 (wrangler.jsonc 의 run_worker_first).
+   www 주소는 대표 주소로 보내고, /api/contact 는 여기서 처리하고,
+   나머지는 Cloudflare Assets 가 정적 파일을 낸다.
 
    문의 폼은 이미 운영 중인 공용 리드 수집 Worker(leads) 로 넘긴다.
    렌터카ERP · 마이트럭 문의가 모이는 곳과 같은 창구다.
@@ -212,9 +213,18 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
+    // 같은 내용이 두 주소로 검색에 잡히지 않게 www 는 대표 주소로 보낸다.
+    // 폼 전송(POST)은 이동시키면 내용이 사라지므로 화면을 여는 요청만 보낸다.
+    if (url.hostname === "www.jdend.co.kr" &&
+        (request.method === "GET" || request.method === "HEAD")) {
+      url.hostname = "jdend.co.kr";
+      url.protocol = "https:";
+      return Response.redirect(url.toString(), 301);
+    }
+
     if (url.pathname === "/api/contact") return contact(request, env);
 
-    // 나머지는 정적 파일. 여기까지 왔다는 건 해당 파일이 없다는 뜻이다.
+    // 나머지는 정적 파일. 없는 주소면 404.html 이 나간다.
     return env.ASSETS.fetch(request);
   },
 };

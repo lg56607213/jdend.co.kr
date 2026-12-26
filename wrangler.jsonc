@@ -44,13 +44,14 @@
     "directory": "./site",
     "binding": "ASSETS",
 
-    // 정적 파일을 먼저 찾고, 없을 때만 worker.js 가 돈다.
-    // → /api/contact 만 Worker 로 들어온다.
-    "run_worker_first": false,
+    // 요청이 들어오면 worker.js 가 먼저 돈다.
+    // www 주소를 대표 주소(jdend.co.kr)로 보내려면 파일을 내주기 전에 봐야 한다.
+    "run_worker_first": true,
 
     // /terms 로 들어와도 terms.html 을 보여준다
     "html_handling": "auto-trailing-slash",
-    "not_found_handling": "none"
+    // 없는 주소에는 site/404.html 을 보여준다
+    "not_found_handling": "404-page"
   },
 
   "observability": {
