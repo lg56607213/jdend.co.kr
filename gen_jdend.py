@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """제이디엔드 통합 기업 홈페이지 초안 생성기 (jdend.co.kr 개편안 v1)"""
 import io, os, re, json, hashlib
+import html as html_lib
 
 # 출력 폴더는 이 스크립트가 있는 곳의 site/ 다.
 # 경로를 박아두지 않으므로 다른 PC 에서 받아도 그대로 돌아간다.
@@ -53,7 +54,50 @@ def slug(path):
     return "" if path == "index.html" else path[:-5]
 
 
-def head(title, desc, path, page_class=""):
+ORG_LD = {
+    "@type": "Organization",
+    "@id": SITE + "/#org",
+    "name": "제이디엔드",
+    "legalName": "주식회사 제이디엔드",
+    "alternateName": "JDEND",
+    "url": SITE + "/",
+    "logo": SITE + "/assets/og.png",
+    "telephone": "+82-2-6925-0516",
+    "email": MAIL,
+    "taxID": "766-86-02631",
+    "address": {
+        "@type": "PostalAddress",
+        "addressCountry": "KR",
+        "addressRegion": "서울특별시",
+        "addressLocality": "영등포구",
+        "streetAddress": "여의대방로 379, 605호",
+    },
+}
+
+
+def faq_ld(body):
+    """화면의 질문과 답을 그대로 읽어 FAQPage 로 만든다. 화면 문구만 고치면 같이 바뀐다."""
+    pairs = re.findall(r'<summary>(.*?)</summary>\s*<div class="qa-a">(.*?)</div>', body, re.S)
+    text = lambda h: html_lib.unescape(re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", h))).strip()
+    return [{"@type": "Question", "name": text(q),
+             "acceptedAnswer": {"@type": "Answer", "text": text(a)}} for q, a in pairs]
+
+
+def json_ld(fname, body):
+    """검색엔진용 회사 정보. 홈에는 사이트 정보를, ERP 질문 쪽에는 질문과 답을 더한다."""
+    graph = [ORG_LD]
+    if fname == "index.html":
+        graph.append({"@type": "WebSite", "@id": SITE + "/#site", "name": "제이디엔드",
+                      "url": SITE + "/", "inLanguage": "ko-KR",
+                      "publisher": {"@id": SITE + "/#org"}})
+    if fname == "erp-faq.html":
+        graph.append({"@type": "FAQPage", "@id": SITE + "/erp-faq#faq",
+                      "mainEntity": faq_ld(body)})
+    data = json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False)
+    return '\n<script type="application/ld+json">' + data.replace("</", "<\\/") + "</script>"
+
+
+def head(title, desc, path, page_class="", extra=""):
     canon = SITE + "/" + slug(path)
     return f"""<!DOCTYPE html>
 <html lang="ko">
@@ -88,7 +132,7 @@ def head(title, desc, path, page_class=""):
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
 <link rel="stylesheet" href="/css/style.css">
 
-<script src="/js/main.js" defer></script>
+<script src="/js/main.js" defer></script>{extra}
 </head>
 <body{(' class="' + page_class + '"') if page_class else ''}>
 
@@ -1059,12 +1103,36 @@ PAGE_TITLES = {
 os.makedirs(OUT, exist_ok=True)
 
 for fname, title, desc, active, body, cls in PAGES:
-    html = head(title, desc, fname, cls) + header(active) + \
+    html = head(title, desc, fname, cls, json_ld(fname, body)) + header(active) + \
         '\n<main id="main">\n' + body + '\n</main>\n' + footer()
     html = re.sub(r'href="/([a-z-]+)\.html(#[^"]*)?"',
                   lambda m: 'href="/%s%s"' % (m.group(1), m.group(2) or ""), html)
     io.open(OUT + fname, "w", encoding="utf-8", newline="\n").write(html)
     print("wrote %-16s %6d bytes" % (fname, len(html)))
+
+# 없는 주소로 들어왔을 때 보이는 화면. 사이트맵에는 넣지 않고 검색에도 잡히지 않게 한다.
+NOT_FOUND = """
+  <section class="sec">
+    <div class="wrap">
+      <h1 class="h2">찾으시는 페이지가 없습니다</h1>
+      <p>주소가 바뀌었거나 잘못 입력되었을 수 있습니다. 아래에서 다시 찾아보세요.</p>
+      <p style="margin-top:24px">
+        <a class="btn btn-ink" href="/">홈으로</a>
+        <a class="btn btn-line" href="/contact">문의하기</a>
+      </p>
+      <p style="margin-top:24px">전화 <a href="%s">%s</a></p>
+    </div>
+  </section>
+""" % (TEL_L, TEL_D)
+html = head("페이지를 찾을 수 없습니다 — 제이디엔드", "주소를 다시 확인해 주세요.", "404.html") + \
+    header("") + '\n<main id="main">\n' + NOT_FOUND + '\n</main>\n' + footer()
+html = html.replace('content="index, follow"', 'content="noindex, follow"')
+html = re.sub(r'<link rel="canonical"[^>]*>\n', "", html)
+html = re.sub(r'<meta property="og:url"[^>]*>\n', "", html)
+html = re.sub(r'href="/([a-z-]+)\.html(#[^"]*)?"',
+              lambda m: 'href="/%s%s"' % (m.group(1), m.group(2) or ""), html)
+io.open(OUT + "404.html", "w", encoding="utf-8", newline="\n").write(html)
+print("wrote 404.html")
 
 urls = ""
 for fname, *_ in PAGES:
