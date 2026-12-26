@@ -213,9 +213,11 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
-    // 같은 내용이 두 주소로 검색에 잡히지 않게 www 는 대표 주소로 보낸다.
+    // 같은 내용이 두 주소로 검색에 잡히지 않게 www 는 대표 주소로 보내고,
+    // 암호화되지 않는 http 로 들어오면 https 로 보낸다.
     // 폼 전송(POST)은 이동시키면 내용이 사라지므로 화면을 여는 요청만 보낸다.
-    if (url.hostname === "www.jdend.co.kr" &&
+    const ours = url.hostname === "jdend.co.kr" || url.hostname === "www.jdend.co.kr";
+    if (ours && (url.hostname.startsWith("www.") || url.protocol === "http:") &&
         (request.method === "GET" || request.method === "HEAD")) {
       url.hostname = "jdend.co.kr";
       url.protocol = "https:";
