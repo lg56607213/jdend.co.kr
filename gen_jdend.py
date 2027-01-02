@@ -18,18 +18,41 @@ BIZNO = "766-86-02631"
 SALENO = "2026-서울영등포-2266"
 UPDATED = "2027-01-02"
 
-# 이름, 하는 일, 이용하는 분, 보이는 주소, 연결 주소, 사진
+# 첫 화면에서 차례로 켜지는 일곱 사업
+# 아이디, 이름, 한 줄 설명, 표에 넣을 사실, 보이는 주소, 연결 주소, 화면 안 그림
+def pic(name, w, h, cls=""):
+    return f'<img src="/assets/biz/{name}" alt="" width="{w}" height="{h}"{f" class={cls}" if cls else ""}>'
+
+
+def film(name, w, h):
+    return f'<video muted loop playsinline preload="none" poster="/assets/biz/{name}.jpg" width="{w}" height="{h}"><source src="/assets/biz/{name}.mp4" type="video/mp4"></video>'
+
+
 SERVICES = [
-    ("온니카톡", "저신용자 레이 장기렌트", "저신용자", "onlycartalk.com", "https://www.onlycartalk.com", "ray"),
-    ("마이트럭", "특장 화물차 상담, 리스, 할부", "화물차가 필요한 사업자", "mytruck.kr", "https://mytruck.kr", "wing"),
-    ("플릿케어", "법인 차량 관리", "차량을 여러 대 쓰는 법인", "fleetcare.co.kr", "https://fleetcare.co.kr", "carnival"),
-    ("차일로", "사고대차 견적 비교", "사고로 차를 맡긴 운전자", "carilo.co.kr", "https://www.carilo.co.kr", "grandeur"),
-    ("렌터카 ERP", "업무 프로그램, 차량 구입자금 중개", "렌터카 회사", "jdend.co.kr/erp", "/erp", "erp"),
-    ("투데이히어로", "아이들이 하는 학습 게임", "아이를 키우는 가정", "todayhero.co.kr", "https://todayhero.co.kr", "game"),
-    ("코인인베스트", "코인 차트 감시와 알림", "직접 매매하는 개인", "coininvest.co.kr", "https://www.coininvest.co.kr", "coin"),
+    ("only", "온니카톡", "신용이 낮아 차를 구하기 어려운 분께 기아 레이를 장기렌트로 안내합니다.",
+     [("보증금", "0원"), ("월 렌트료", "49만 원, 48개월 기준"), ("상담", "카카오톡")],
+     "onlycartalk.com", "https://www.onlycartalk.com", '<p class="ad"><span>저신용자 레이 장기렌트</span>보증금 0원</p>' + pic("ray-cut.webp", 926, 585)),
+    ("truck", "마이트럭", "특장 화물차를 상담부터 리스, 할부까지 한 번에 진행합니다.",
+     [("차종", "포터, 봉고, 특장차"), ("방식", "리스, 할부"), ("상담", TEL)],
+     "mytruck.kr", "https://mytruck.kr", film("truck", 1280, 440)),
+    ("fleet", "플릿케어", "회사 차량을 대신 관리하고, 분기마다 사업장을 방문합니다.",
+     [("대상", "법인"), ("관리 비용", "없음"), ("관리 항목", "정비, 보험, 만기")],
+     "fleetcare.co.kr", "https://fleetcare.co.kr", pic("grandeur.webp", 273, 143) + pic("carnival.webp", 460, 258) + pic("staria.webp", 309, 137) + pic("sorento.webp", 460, 300)),
+    ("carilo", "차일로", "사고로 대차가 필요할 때 여러 렌트사의 견적을 받아 비교합니다.",
+     [("비교", "하루 부담금, 차종, 배차 시간"), ("방식", "렌트사 견적 중개")],
+     "carilo.co.kr", "https://www.carilo.co.kr", pic("carilo.webp", 1860, 705)),
+    ("erp", "렌터카 ERP", "렌터카 회사의 계약, 수납, 회계를 한 프로그램에서 처리합니다. 차량 구입자금도 중개합니다.",
+     [("이용료", "월 10만 원"), ("차량 대수", "제한 없음"), ("무료 기간", "처음 1개월")],
+     "자세히 보기", "/erp", pic("erp.webp", 900, 700)),
+    ("hero", "투데이히어로", "아이들이 마을을 돌아다니며 한글, 영어, 셈을 배우는 학습 게임입니다.",
+     [("대상", "어린이"), ("이용", "휴대폰, 컴퓨터")],
+     "todayhero.co.kr", "https://todayhero.co.kr", film("game-farm", 720, 800) + film("game-job", 720, 800) + film("game-story", 720, 800)),
+    ("coin", "코인인베스트", "코인 차트를 지켜보다가 정해 둔 조건이 되면 알려 줍니다.",
+     [("하는 일", "차트 감시, 알림"), ("하지 않는 일", "투자금 보관, 대신 매매")],
+     "coininvest.co.kr", "https://www.coininvest.co.kr", pic("coin-chart.webp", 2050, 672)),
 ]
 
-MENU = [("/", "사업"), ("/about", "인사말"), ("/contact", "회사 정보와 문의")]
+MENU = [("/about", "회사소개"), ("/erp", "렌터카 ERP"), ("/contact", "문의")]
 ERP_MENU = [("/erp", "렌터카 ERP"), ("/erp-faq", "자주 묻는 질문"), ("/finance", "차량 구입자금")]
 
 ORG_LD = {
@@ -71,13 +94,12 @@ def head(title, desc, path, graph, index=True):
 <!-- 네이버 서치어드바이저 소유 확인. 지우지 말 것 -->
 <meta name="naver-site-verification" content="40846d9a0128c9a524df2f964142ae9e33ccc588">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700&amp;display=swap">
 <link rel="stylesheet" href="/css/style.css">
 <script>document.documentElement.className = "js"</script>
 <script src="/js/main.js" defer></script>
 <script type="application/ld+json">{ld}</script>
 </head>
-<body>
+<body{' class="home"' if path == "/" else ""}>
 <a class="skip" href="#main">본문 바로가기</a>
 """
 
@@ -89,13 +111,13 @@ def link(h, t, active):
 
 def header(active):
     links = "".join(link(h, t, active) for h, t in MENU)
-    return f'<header class="hdr"><a class="logo" href="/">주식회사 제이디엔드</a><nav aria-label="주요 메뉴">{links}</nav></header>\n'
+    return f'<header class="hdr"><a class="logo" href="/"><b>JDEND</b> 제이디엔드</a><nav aria-label="주요 메뉴">{links}</nav><a class="tel" href="{TEL_L}">{TEL}</a></header>\n'
 
 
 def footer():
     return f"""<footer class="ftr">
 <div>
-<p>대표이사 박동천, 사업자등록번호 {BIZNO}, 통신판매업 {SALENO}</p>
+<p>주식회사 제이디엔드, 대표이사 박동천, <span class="nw">사업자등록번호 {BIZNO}</span>, <span class="nw">통신판매업 {SALENO}</span></p>
 <p>{ADDR}, 전화 <a class="nw" href="{TEL_L}">{TEL}</a></p>
 <!-- 대부업 오인 방지. 이 문구는 지우지 말 것 -->
 <p class="legal">주식회사 제이디엔드는 영업용 차량 구입자금 대출 및 법인 자동차 리스·렌트를 중개합니다. 실제 대출 심사와 승인은 각 금융사의 기준에 따라 결정되며, 신청이 승인을 보장하지 않습니다.</p>
@@ -122,17 +144,17 @@ def tabs(items, cls="tabs"):
     return f'<div class="{cls}"><nav class="tabbar" aria-label="이 화면의 차례">{bar}</nav><div class="panes">{body}</div></div>'
 
 
-INDEX = '<h1 class="vh">주식회사 제이디엔드 사업 목록</h1><table class="list"><thead><tr><th></th><th>서비스</th><th>하는 일</th><th>이용하는 분</th><th>홈페이지</th></tr></thead><tbody>' + "".join(
-    f'<tr><td class="im"><img src="/assets/biz/{p}.webp" alt="" width="96" height="46"></td>'
-    f'<td class="n"><a href="{h}"{ext(h)}>{n}</a></td><td class="w">{w}</td><td class="who">{who}</td>'
-    f'<td class="l"><a href="{h}"{ext(h)}>{u}</a></td></tr>\n' for n, w, who, u, h, p in SERVICES) + "</tbody></table>"
+INDEX = ('<h1 class="vh">주식회사 제이디엔드가 운영하는 서비스</h1><div class="show" id="show">' + "".join(
+    f'<section class="sc" id="{i}"><div class="stage st-{i}" aria-hidden="true">{m}</div>'
+    f'<div class="say"><div><h2>{n}</h2><p>{w}</p></div><dl>{"".join(f"<div><dt>{k}</dt><dd>{v}</dd></div>" for k, v in f)}</dl>'
+    f'<a class="go" href="{h}"{ext(h)}>{u}</a></div></section>\n' for i, n, w, f, u, h, m in SERVICES)
+    + '<nav class="rail" aria-label="서비스 고르기">' + "".join(f'<a href="#{x[0]}">{x[1]}</a>' for x in SERVICES) + "</nav></div>")
 
-ABOUT = """<article class="letter"><h1 class="vh">인사말</h1>
-<p>제이디엔드를 찾아 주셔서 감사합니다.</p>
-<p>저희는 자동차 리스와 장기렌트를 중개합니다. 신용 때문에 차를 구하기 어려운 분, 화물차에 특장이 필요한 분, 회사 차를 여러 대 관리하는 분과 상담합니다.</p>
-<p>렌터카 회사가 쓰는 업무 프로그램을 제공하고, 아이들이 하는 학습 게임과 코인 차트 알림 서비스도 운영합니다.</p>
-<p>궁금한 점은 전화로 물어보셔도 됩니다.</p>
-<p class="sg">주식회사 제이디엔드 대표이사 박동천</p></article>"""
+CO_ROWS = [("회사명", "주식회사 제이디엔드"), ("대표이사", "박동천"), ("사업자등록번호", BIZNO), ("통신판매업", SALENO),
+           ("주소", ADDR + " (여의도동, 제일빌딩)"), ("전화", f'<a href="{TEL_L}">{TEL}</a>'),
+           ("이메일", f'<a href="mailto:{MAIL}">{MAIL}</a>'), ("상담 시간", "평일 09:00~18:00, 점심 12:00~13:00")]
+ABOUT = ("<h1>회사소개</h1><p>제이디엔드는 자동차 리스와 장기렌트를 중개하는 회사입니다. 렌터카 회사가 쓰는 업무 프로그램, 어린이 학습 게임, 코인 차트 알림 서비스도 운영합니다.</p>"
+         '<table class="info">' + rows(CO_ROWS) + "</table>")
 
 TOPICS = ["온니카톡 (레이 장기렌트)", "마이트럭 (특장 화물차)", "플릿케어 (법인 차량 관리)", "차일로 (사고대차)",
           "렌터카 ERP", "차량 구입자금", "투데이히어로 (학습 게임)", "코인인베스트", "그 밖의 문의"]
@@ -151,19 +173,13 @@ FORM = f"""<form id="contactForm" novalidate>
 </form>
 <div id="formDone" role="status" hidden><p><b>문의가 접수되었습니다.</b></p><p>1영업일 안에 연락드리겠습니다. 급하시면 <a class="nw" href="{TEL_L}">{TEL}</a>로 전화해 주세요.</p></div>"""
 
-CONTACT = '<h1 class="vh">회사 정보와 문의</h1>' + tabs([
-    ("info", "회사 정보", '<table class="info">' + rows([
-        ("회사명", "주식회사 제이디엔드"), ("대표이사", "박동천"), ("사업자등록번호", BIZNO), ("통신판매업", SALENO),
-        ("주소", ADDR + " (여의도동, 제일빌딩)"), ("전화", f'<a href="{TEL_L}">{TEL}</a>'),
-        ("이메일", f'<a href="mailto:{MAIL}">{MAIL}</a>'),
-        ("상담 시간", "평일 09:00~18:00<br>점심 12:00~13:00")]) + "</table>"),
-    ("ask", "문의 남기기", FORM)], "tabs both")
+CONTACT = f"""<div class="ask"><div><h1>문의</h1><p>어떤 서비스에 관한 문의인지 골라 주시면 1영업일 안에 연락드립니다.</p><p class="big"><a href="{TEL_L}">{TEL}</a></p><p>평일 09:00~18:00<br>점심 12:00~13:00</p><p><a href="mailto:{MAIL}">{MAIL}</a></p></div><div>{FORM}</div></div>"""
 
 ERP = submenu("/erp") + "<h1>렌터카 ERP</h1>" + tabs([
     ("service", "소개", """<div class="duo"><div><p>렌터카 회사의 계약, 수납, 회계, 차량 기록을 한곳에서 처리하는 프로그램입니다. 수납을 입력하면 회계 전표가 만들어지고, 손익계산서와 재무상태표를 바로 볼 수 있습니다.</p>
 <p>차량마다 보험 갱신일, 정기검사일, 수리 이력을 남기고, 만기가 가까운 건은 첫 화면에 표시합니다.</p>
 <p>설치하지 않고 인터넷 브라우저에서 씁니다.</p>
-<p><a class="btn" href="https://rentcarerp.com" target="_blank" rel="noopener">ERP 로그인</a><a class="btn" href="/contact#ask">도입 문의</a></p></div>
+<p><a class="btn" href="https://rentcarerp.com" target="_blank" rel="noopener">ERP 로그인</a><a class="btn" href="/contact">도입 문의</a></p></div>
 <img src="/assets/biz/erp.webp" alt="렌터카 ERP 전표승인 화면" width="900" height="700"></div>"""),
     ("features", "기능", '<table class="info">' + rows([
         ("대시보드", "만기가 가까운 계약, 보험 갱신, 미수금"),
@@ -178,13 +194,13 @@ ERP = submenu("/erp") + "<h1>렌터카 ERP</h1>" + tabs([
         ("이용료", "월 100,000원"), ("차량 대수", "몇 대든 요금이 같습니다"), ("무료 기간", "처음 1개월, 이후 매월 자동결제"),
         ("들어 있는 것", "모든 기능, 처음 자료 등록 대행, 기능 업데이트, 이메일과 전화 상담"),
         ("해지", '<a href="/subscription">구독 관리 화면</a>에서 직접 할 수 있습니다')]) + "</table>"),
-    ("howto", "도입 절차", """<ol class="how"><li>월 100,000원 단일 요금으로 도입을 신청합니다.</li><li>회사명, 담당자, 연락처, 이메일을 적습니다.</li><li>카드를 등록합니다. 처음 1개월은 요금이 없습니다.</li><li>1~2영업일 안에 이메일로 계정을 보내 드립니다.</li><li>rentcarerp.com 에서 로그인해 사용합니다.</li></ol><p><a class="btn" href="/contact#ask">도입 문의</a></p>""")])
+    ("howto", "도입 절차", """<ol class="how"><li>월 100,000원 단일 요금으로 도입을 신청합니다.</li><li>회사명, 담당자, 연락처, 이메일을 적습니다.</li><li>카드를 등록합니다. 처음 1개월은 요금이 없습니다.</li><li>1~2영업일 안에 이메일로 계정을 보내 드립니다.</li><li>rentcarerp.com 에서 로그인해 사용합니다.</li></ol><p><a class="btn" href="/contact">도입 문의</a></p>""")])
 
 FINANCE = submenu("/finance") + "<h1>차량 구입자금</h1>" + tabs([
     ("how", "안내", """<p>렌터카 회사가 영업용 차량을 살 때 필요한 자금을 금융사에 연결해 드립니다. 제이디엔드는 중개만 하며 직접 돈을 빌려드리지 않습니다. 심사와 승인은 금융사가 결정합니다.</p>
 <table class="info">""" + rows([
         ("ERP 사용", "ERP 안의 대출신청 메뉴에서 신청합니다. 등록된 수납, 차입금, 차량 자료를 심사 자료로 씁니다."),
-        ("ERP 미사용", "전화나 이메일로 신청합니다. 승인 여부와 한도를 확인해 드립니다.")]) + '</table><p><a class="btn" href="/contact#ask">상담 문의</a></p>'),
+        ("ERP 미사용", "전화나 이메일로 신청합니다. 승인 여부와 한도를 확인해 드립니다.")]) + '</table><p><a class="btn" href="/contact">상담 문의</a></p>'),
     ("steps", "신청 절차", '<ol class="how"><li>ERP 화면, 전화, 이메일 가운데 편한 방법으로 신청합니다.</li><li>제이디엔드가 수납과 차입금 자료를 확인해 제출 자료를 정리합니다.</li><li>금융사가 자체 기준으로 심사합니다.</li><li>결과와 한도를 알려 드립니다.</li></ol>')])
 
 FLEET = """<h1>플릿케어</h1><p>회사 차량의 계약, 보험, 만기, 반납을 한 담당자가 맡습니다. 관리 대행 비용은 받지 않습니다.</p>
@@ -205,19 +221,19 @@ FAQ = submenu("/erp-faq") + "<h1>ERP 자주 묻는 질문</h1>" + tabs([
 FAQ_LD = {"@type": "FAQPage", "@id": SITE + "/erp-faq#faq", "mainEntity": [
     {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for _, qs in FAQ_DATA for q, a in qs]}
 
-NOT_FOUND = f'<h1>찾으시는 화면이 없습니다</h1><p>주소가 바뀌었거나 잘못 입력되었을 수 있습니다.</p><p><a class="btn" href="/">사업 목록으로</a></p><p>전화 <a href="{TEL_L}">{TEL}</a></p>'
+NOT_FOUND = f'<h1>찾으시는 화면이 없습니다</h1><p>주소가 바뀌었거나 잘못 입력되었을 수 있습니다.</p><p><a class="btn" href="/">첫 화면으로</a></p><p>전화 <a href="{TEL_L}">{TEL}</a></p>'
 
 WEB_LD = {"@type": "WebSite", "@id": SITE + "/#site", "name": "제이디엔드", "url": SITE + "/",
           "inLanguage": "ko-KR", "publisher": {"@id": SITE + "/#org"}}
 
 # 파일, 제목, 설명, 켜질 메뉴, 본문, 덧붙일 검색 정보
 PAGES = [
-    ("index", "주식회사 제이디엔드", "자동차 리스와 장기렌트를 중개하는 회사입니다. 온니카톡, 마이트럭, 플릿케어, 차일로, 렌터카 ERP, 투데이히어로, 코인인베스트를 운영합니다.", "/", INDEX, [WEB_LD]),
-    ("about", "인사말 | 제이디엔드", "주식회사 제이디엔드 대표이사 인사말입니다.", "/about", ABOUT, []),
-    ("contact", "회사 정보와 문의 | 제이디엔드", f"주식회사 제이디엔드의 주소, 사업자 정보, 문의 방법입니다. 전화 {TEL}, 평일 09:00~18:00.", "/contact", CONTACT, []),
-    ("erp", "렌터카 ERP, 월 10만원 | 제이디엔드", "렌터카 회사의 계약, 수납, 회계, 차량 기록을 한곳에서 처리하는 프로그램입니다. 차량 대수와 관계없이 월 10만원, 처음 1개월 무료.", "", ERP, []),
-    ("erp-faq", "ERP 자주 묻는 질문 | 제이디엔드", "렌터카 ERP의 도입 절차, 요금, 자료 이전, 회계, 보안에 관한 질문과 답입니다.", "", FAQ, [FAQ_LD]),
-    ("finance", "렌터카 차량 구입자금 중개 | 제이디엔드", "렌터카 회사가 영업용 차량을 살 때 필요한 자금을 금융사에 연결해 드립니다.", "", FINANCE, []),
+    ("index", "주식회사 제이디엔드", "자동차 리스와 장기렌트를 중개하는 회사입니다. 온니카톡, 마이트럭, 플릿케어, 차일로, 렌터카 ERP, 투데이히어로, 코인인베스트를 운영합니다.", "", INDEX, [WEB_LD]),
+    ("about", "회사소개 | 제이디엔드", f"주식회사 제이디엔드의 사업과 사업자 정보입니다. 사업자등록번호 {BIZNO}, 전화 {TEL}.", "/about", ABOUT, []),
+    ("contact", "문의 | 제이디엔드", f"제이디엔드 서비스 문의를 받습니다. 전화 {TEL}, 평일 09:00~18:00.", "/contact", CONTACT, []),
+    ("erp", "렌터카 ERP, 월 10만원 | 제이디엔드", "렌터카 회사의 계약, 수납, 회계, 차량 기록을 한곳에서 처리하는 프로그램입니다. 차량 대수와 관계없이 월 10만원, 처음 1개월 무료.", "/erp", ERP, []),
+    ("erp-faq", "ERP 자주 묻는 질문 | 제이디엔드", "렌터카 ERP의 도입 절차, 요금, 자료 이전, 회계, 보안에 관한 질문과 답입니다.", "/erp", FAQ, [FAQ_LD]),
+    ("finance", "렌터카 차량 구입자금 중개 | 제이디엔드", "렌터카 회사가 영업용 차량을 살 때 필요한 자금을 금융사에 연결해 드립니다.", "/erp", FINANCE, []),
     ("fleetcare", "플릿케어 법인 차량 관리 | 제이디엔드", "회사 차량의 계약, 보험, 만기, 반납을 한 담당자가 맡습니다. 관리 대행 비용은 받지 않습니다.", "", FLEET, []),
 ]
 

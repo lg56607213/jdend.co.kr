@@ -1,6 +1,68 @@
 /* 제이디엔드 회사 홈페이지 */
 
 /* ==========================================================================
+   0. 첫 화면. 아래 이름을 누르거나 옆으로 밀면 사업이 바뀐다.
+   손대지 않으면 7초마다 다음으로 넘어가고, 한 번 고르면 멈춘다.
+   ========================================================================== */
+(function () {
+  "use strict";
+
+  var box = document.getElementById("show");
+  if (!box) return;
+  var scenes = box.querySelectorAll(".sc");
+  var links = box.querySelectorAll(".rail a");
+  var still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var at = 0, timer = null, x0 = null, y0 = 0;
+
+  function show(n) {
+    at = (n + scenes.length) % scenes.length;
+    for (var i = 0; i < scenes.length; i++) {
+      var on = i === at;
+      scenes[i].classList.toggle("on", on);
+      if (on) links[i].setAttribute("aria-current", "true");
+      else links[i].removeAttribute("aria-current");
+      var v = scenes[i].querySelectorAll("video");
+      for (var k = 0; k < v.length; k++) {
+        if (on && !still) { var p = v[k].play(); if (p) p.catch(function () {}); } else v[k].pause();
+      }
+    }
+  }
+
+  function stop() {
+    clearInterval(timer);
+    timer = null;
+    box.classList.remove("auto");
+  }
+
+  function pick(n) {
+    stop();
+    show(n);
+    history.replaceState(null, "", "#" + scenes[at].id);
+  }
+
+  for (var i = 0; i < links.length; i++) (function (n) {
+    links[n].addEventListener("click", function (e) { e.preventDefault(); pick(n); });
+  })(i);
+
+  box.addEventListener("touchstart", function (e) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+  box.addEventListener("touchend", function (e) {
+    if (x0 === null) return;
+    var dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+    x0 = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > 2 * Math.abs(dy)) pick(at + (dx < 0 ? 1 : -1));
+  }, { passive: true });
+  box.addEventListener("focusin", function (e) { if (e.target.matches(":focus-visible")) stop(); });
+
+  var want = location.hash.slice(1), first = 0, chosen = false;
+  for (var j = 0; j < scenes.length; j++) if (scenes[j].id === want) { first = j; chosen = true; }
+  show(first);
+  if (!chosen && !still) {
+    box.classList.add("auto");
+    timer = setInterval(function () { if (!document.hidden) show(at + 1); }, 7000);
+  }
+})();
+
+/* ==========================================================================
    1. 한 화면에서 차례를 눌러 바꿔 보기 (.tabs)
    주소 뒤 #이름 으로 바로 열 수 있고, 뒤로 가기도 된다.
    ========================================================================== */
