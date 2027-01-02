@@ -1,18 +1,20 @@
 /* 제이디엔드 회사 홈페이지 */
 
 /* ==========================================================================
-   0. 첫 화면. 아래 이름을 누르거나 옆으로 밀면 사업이 바뀐다.
-   손대지 않으면 7초마다 다음으로 넘어가고, 한 번 고르면 멈춘다.
+   0. 사업영역. 아래 이름을 누르거나 옆으로 밀면 사업이 바뀐다.
    ========================================================================== */
 (function () {
   "use strict";
+
+  var film = document.querySelector(".mix video");
+  if (film && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) { var go = film.play(); if (go) go.catch(function () {}); }
 
   var box = document.getElementById("show");
   if (!box) return;
   var scenes = box.querySelectorAll(".sc");
   var links = box.querySelectorAll(".rail a");
   var still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var at = 0, timer = null, x0 = null, y0 = 0;
+  var at = 0, x0 = null, y0 = 0;
 
   function show(n) {
     at = (n + scenes.length) % scenes.length;
@@ -28,14 +30,7 @@
     }
   }
 
-  function stop() {
-    clearInterval(timer);
-    timer = null;
-    box.classList.remove("auto");
-  }
-
   function pick(n) {
-    stop();
     show(n);
     history.replaceState(null, "", "#" + scenes[at].id);
   }
@@ -51,15 +46,14 @@
     x0 = null;
     if (Math.abs(dx) > 50 && Math.abs(dx) > 2 * Math.abs(dy)) pick(at + (dx < 0 ? 1 : -1));
   }, { passive: true });
-  box.addEventListener("focusin", function (e) { if (e.target.matches(":focus-visible")) stop(); });
 
-  var want = location.hash.slice(1), first = 0, chosen = false;
-  for (var j = 0; j < scenes.length; j++) if (scenes[j].id === want) { first = j; chosen = true; }
-  show(first);
-  if (!chosen && !still) {
-    box.classList.add("auto");
-    timer = setInterval(function () { if (!document.hidden) show(at + 1); }, 7000);
+  function open() {
+    var n = 0;
+    for (var j = 0; j < scenes.length; j++) if (scenes[j].id === location.hash.slice(1)) n = j;
+    show(n);
   }
+  window.addEventListener("hashchange", open);
+  open();
 })();
 
 /* ==========================================================================

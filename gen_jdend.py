@@ -18,7 +18,7 @@ BIZNO = "766-86-02631"
 SALENO = "2026-서울영등포-2266"
 UPDATED = "2027-01-02"
 
-# 첫 화면에서 차례로 켜지는 일곱 사업
+# 첫 화면에서 차례로 켜지는 사업
 # 아이디, 이름, 한 줄 설명, 표에 넣을 사실, 보이는 주소, 연결 주소, 화면 안 그림
 def pic(name, w, h, cls=""):
     return f'<img src="/assets/biz/{name}" alt="" width="{w}" height="{h}"{f" class={cls}" if cls else ""}>'
@@ -44,15 +44,9 @@ SERVICES = [
     ("erp", "렌터카 ERP", "렌터카 회사의 계약, 수납, 회계를 한 프로그램에서 처리합니다. 차량 구입자금도 중개합니다.",
      [("이용료", "월 10만 원"), ("차량 대수", "제한 없음"), ("무료 기간", "처음 1개월")],
      "자세히 보기", "/erp", pic("erp.webp", 900, 700)),
-    ("hero", "투데이히어로", "아이들이 마을을 돌아다니며 한글, 영어, 셈을 배우는 학습 게임입니다.",
-     [("대상", "어린이"), ("이용", "휴대폰, 컴퓨터")],
-     "todayhero.co.kr", "https://todayhero.co.kr", film("game-farm", 720, 800) + film("game-job", 720, 800) + film("game-story", 720, 800)),
-    ("coin", "코인인베스트", "코인 차트를 지켜보다가 정해 둔 조건이 되면 알려 줍니다.",
-     [("하는 일", "차트 감시, 알림"), ("하지 않는 일", "투자금 보관, 대신 매매")],
-     "coininvest.co.kr", "https://www.coininvest.co.kr", pic("coin-chart.webp", 2050, 672)),
 ]
 
-MENU = [("/about", "회사소개"), ("/erp", "렌터카 ERP"), ("/contact", "문의")]
+MENU = [("/about", "회사소개"), ("/business", "사업영역"), ("/erp", "렌터카 ERP"), ("/contact", "문의")]
 ERP_MENU = [("/erp", "렌터카 ERP"), ("/erp-faq", "자주 묻는 질문"), ("/finance", "차량 구입자금")]
 
 ORG_LD = {
@@ -99,7 +93,7 @@ def head(title, desc, path, graph, index=True):
 <script src="/js/main.js" defer></script>
 <script type="application/ld+json">{ld}</script>
 </head>
-<body{' class="home"' if path == "/" else ""}>
+<body{' class="home"' if path in ("/", "/business") else ""}>
 <a class="skip" href="#main">본문 바로가기</a>
 """
 
@@ -144,17 +138,40 @@ def tabs(items, cls="tabs"):
     return f'<div class="{cls}"><nav class="tabbar" aria-label="이 화면의 차례">{bar}</nav><div class="panes">{body}</div></div>'
 
 
-INDEX = ('<h1 class="vh">주식회사 제이디엔드가 운영하는 서비스</h1><div class="show" id="show">' + "".join(
+# 사업영역: 분야, 하는 일, 서비스
+FIELDS = [
+    ("장기렌트", "저신용자 레이 장기렌트", "only"),
+    ("특장 화물차", "특장 상담, 리스, 할부", "truck"),
+    ("법인 차량 관리", "정비, 보험, 만기 관리", "fleet"),
+    ("사고대차", "렌트사 견적 비교", "carilo"),
+    ("업무 프로그램", "렌터카 회사 계약, 수납, 회계, 구입자금 중개", "erp"),
+]
+NAME = {x[0]: x[1] for x in SERVICES}
+FIELD = {k: n for n, _, k in FIELDS}
+# 웹 결제를 제이디엔드 이름으로 받는 서비스. 회사소개 아래에 이름과 주소만 둔다
+ALSO = [("투데이히어로", "https://todayhero.co.kr"), ("코인인베스트", "https://www.coininvest.co.kr")]
+
+INDEX = ('<div class="mix"><div class="p p-truck" aria-hidden="true">' + film("truck", 1280, 440) + '</div>'
+         '<div class="p p-erp" aria-hidden="true"></div><div class="p p-fleet" aria-hidden="true">' + pic("carnival.webp", 460, 258) + '</div><div class="p p-car" aria-hidden="true"></div>'
+         '<div class="win" aria-hidden="true">' + pic("erp.webp", 900, 700) + '</div><div class="ray" aria-hidden="true">' + pic("ray-cut.webp", 926, 585) + '</div>'
+         '<a class="n n-car" href="/business#only">장기렌트</a><a class="n n-truck" href="/business#truck">특장 화물차</a>'
+         '<a class="n n-erp" href="/business#erp">렌터카 ERP</a><a class="n n-fleet" href="/business#fleet">법인 차량</a></div>\n'
+         '<div class="what"><h1>자동차를 중개하고, 렌터카 회사가 쓰는 ERP를 운영합니다.</h1>'
+         + "".join(f'<a href="/business#{k}"><span>{n}</span>{NAME[k]}</a>' for n, _, k in FIELDS) + "</div>")
+
+BUSINESS = ('<h1 class="vh">사업영역</h1><div class="show" id="show">' + "".join(
     f'<section class="sc" id="{i}"><div class="stage st-{i}" aria-hidden="true">{m}</div>'
-    f'<div class="say"><div><h2>{n}</h2><p>{w}</p></div><dl>{"".join(f"<div><dt>{k}</dt><dd>{v}</dd></div>" for k, v in f)}</dl>'
+    f'<div class="say"><div><p class="fd">{FIELD[i]}</p><h2>{n}</h2><p>{w}</p></div><dl>{"".join(f"<div><dt>{k}</dt><dd>{v}</dd></div>" for k, v in f)}</dl>'
     f'<a class="go" href="{h}"{ext(h)}>{u}</a></div></section>\n' for i, n, w, f, u, h, m in SERVICES)
-    + '<nav class="rail" aria-label="서비스 고르기">' + "".join(f'<a href="#{x[0]}">{x[1]}</a>' for x in SERVICES) + "</nav></div>")
+    + '<nav class="rail" aria-label="사업 고르기">' + "".join(f'<a href="#{x[0]}"><span>{FIELD[x[0]]}</span>{x[1]}</a>' for x in SERVICES) + "</nav></div>")
 
 CO_ROWS = [("회사명", "주식회사 제이디엔드"), ("대표이사", "박동천"), ("사업자등록번호", BIZNO), ("통신판매업", SALENO),
            ("주소", ADDR + " (여의도동, 제일빌딩)"), ("전화", f'<a href="{TEL_L}">{TEL}</a>'),
            ("이메일", f'<a href="mailto:{MAIL}">{MAIL}</a>'), ("상담 시간", "평일 09:00~18:00, 점심 12:00~13:00")]
-ABOUT = ("<h1>회사소개</h1><p>제이디엔드는 자동차 리스와 장기렌트를 중개하는 회사입니다. 렌터카 회사가 쓰는 업무 프로그램, 어린이 학습 게임, 코인 차트 알림 서비스도 운영합니다.</p>"
-         '<table class="info">' + rows(CO_ROWS) + "</table>")
+ABOUT = ('<h1>회사소개</h1><p>제이디엔드는 자동차 리스와 장기렌트를 중개하는 회사입니다. 렌터카 회사가 쓰는 업무 프로그램도 직접 운영합니다.</p>'
+         '<div class="two"><section><h2>사업영역</h2><table class="info">' + rows([
+             (n, f'<a href="/business#{k}">{NAME[k]}</a><span class="d"><br>{d}</span>') for n, d, k in FIELDS])
+         + '</table><p class="also">운영 서비스: ' + ", ".join(f'<a href="{h}"{ext(h)}>{n}</a>' for n, h in ALSO) + '</p></section><section><h2>회사 정보</h2><table class="info">' + rows(CO_ROWS) + "</table></section></div>")
 
 TOPICS = ["온니카톡 (레이 장기렌트)", "마이트럭 (특장 화물차)", "플릿케어 (법인 차량 관리)", "차일로 (사고대차)",
           "렌터카 ERP", "차량 구입자금", "투데이히어로 (학습 게임)", "코인인베스트", "그 밖의 문의"]
@@ -228,7 +245,8 @@ WEB_LD = {"@type": "WebSite", "@id": SITE + "/#site", "name": "제이디엔드",
 
 # 파일, 제목, 설명, 켜질 메뉴, 본문, 덧붙일 검색 정보
 PAGES = [
-    ("index", "주식회사 제이디엔드", "자동차 리스와 장기렌트를 중개하는 회사입니다. 온니카톡, 마이트럭, 플릿케어, 차일로, 렌터카 ERP, 투데이히어로, 코인인베스트를 운영합니다.", "", INDEX, [WEB_LD]),
+    ("index", "주식회사 제이디엔드", "자동차 리스와 장기렌트를 중개하는 회사입니다. 온니카톡, 마이트럭, 플릿케어, 차일로, 렌터카 ERP를 운영합니다.", "", INDEX, [WEB_LD]),
+    ("business", "사업영역 | 제이디엔드", "제이디엔드의 사업영역은 장기렌트, 특장 화물차, 법인 차량 관리, 사고대차, 렌터카 ERP입니다.", "/business", BUSINESS, []),
     ("about", "회사소개 | 제이디엔드", f"주식회사 제이디엔드의 사업과 사업자 정보입니다. 사업자등록번호 {BIZNO}, 전화 {TEL}.", "/about", ABOUT, []),
     ("contact", "문의 | 제이디엔드", f"제이디엔드 서비스 문의를 받습니다. 전화 {TEL}, 평일 09:00~18:00.", "/contact", CONTACT, []),
     ("erp", "렌터카 ERP, 월 10만원 | 제이디엔드", "렌터카 회사의 계약, 수납, 회계, 차량 기록을 한곳에서 처리하는 프로그램입니다. 차량 대수와 관계없이 월 10만원, 처음 1개월 무료.", "/erp", ERP, []),
