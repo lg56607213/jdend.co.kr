@@ -132,7 +132,7 @@ async function contact(request, env) {
 
   const name = clean(body.name, 40);
   const phone = clean(body.phone, 30);
-  if (!name) return json({ error: "담당자명을 입력해 주세요." }, 400);
+  if (!name) return json({ error: "이름을 입력해 주세요." }, 400);
   if (phone.replace(/[^0-9]/g, "").length < 9) {
     return json({ error: "연락처를 정확히 입력해 주세요." }, 400);
   }

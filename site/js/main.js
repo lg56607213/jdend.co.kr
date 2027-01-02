@@ -1,88 +1,51 @@
-/* 제이디엔드
-   1) 모바일 메뉴
-   2) 자주 묻는 질문 — 인쇄 시 전부 펼치기
-   3) 상담 요청 폼 — Cloudflare Worker 로 접수
-*/
+/* 제이디엔드 회사 홈페이지 */
 
 /* ==========================================================================
-   1. 모바일 메뉴
+   1. 한 화면에서 차례를 눌러 바꿔 보기 (.tabs)
+   주소 뒤 #이름 으로 바로 열 수 있고, 뒤로 가기도 된다.
    ========================================================================== */
 (function () {
   "use strict";
 
-  var btn = document.getElementById("menuBtn");
-  var gnb = document.getElementById("gnb");
-  if (!btn || !gnb) return;
+  var box = document.querySelector(".tabs");
+  if (!box) return;
+  var panes = box.querySelectorAll("section");
+  var links = box.querySelectorAll(".tabbar a");
 
-  function close() {
-    gnb.classList.remove("is-open");
-    btn.setAttribute("aria-expanded", "false");
-    btn.setAttribute("aria-label", "메뉴 열기");
+  function show() {
+    var id = location.hash.slice(1);
+    var found = false;
+    for (var i = 0; i < panes.length; i++) if (panes[i].id === id) found = true;
+    if (!found) id = panes[0].id;
+    for (var j = 0; j < panes.length; j++) {
+      panes[j].classList.toggle("on", panes[j].id === id);
+      if (links[j].getAttribute("href") === "#" + id) links[j].setAttribute("aria-current", "true");
+      else links[j].removeAttribute("aria-current");
+    }
   }
 
-  btn.addEventListener("click", function () {
-    var open = gnb.classList.toggle("is-open");
-    btn.setAttribute("aria-expanded", open ? "true" : "false");
-    btn.setAttribute("aria-label", open ? "메뉴 닫기" : "메뉴 열기");
-  });
+  window.addEventListener("hashchange", show);
+  window.addEventListener("popstate", show);
+  show();
 
-  document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape" && gnb.classList.contains("is-open")) {
-      close();
-      btn.focus();
-    }
-  });
-
-  document.addEventListener("click", function (e) {
-    if (!gnb.classList.contains("is-open")) return;
-    if (gnb.contains(e.target) || btn.contains(e.target)) return;
-    close();
-  });
-
-  // 창을 넓히면 메뉴 상태를 초기화한다
-  window.addEventListener("resize", function () {
-    if (window.innerWidth > 1000) close();
+  // 누를 때 화면이 아래로 튀지 않게 주소만 바꾼다
+  box.querySelector(".tabbar").addEventListener("click", function (e) {
+    var a = e.target.closest("a");
+    if (!a) return;
+    e.preventDefault();
+    history.pushState(null, "", a.getAttribute("href"));
+    show();
   });
 })();
 
 /* ==========================================================================
-   2. 자주 묻는 질문 — 인쇄할 때는 접힌 답변도 나오게 한다
-   ========================================================================== */
-(function () {
-  "use strict";
-
-  var qas = document.querySelectorAll("details.qa");
-  if (!qas.length) return;
-
-  var reopened = [];
-
-  function openAll() {
-    reopened = [];
-    for (var i = 0; i < qas.length; i++) {
-      if (!qas[i].open) {
-        qas[i].open = true;
-        reopened.push(qas[i]);
-      }
-    }
-  }
-
-  function restore() {
-    for (var i = 0; i < reopened.length; i++) reopened[i].open = false;
-    reopened = [];
-  }
-
-  window.addEventListener("beforeprint", openAll);
-  window.addEventListener("afterprint", restore);
-})();
-
-/* ==========================================================================
-   3. 상담 요청 폼
+   2. 문의 폼
    폼 내용을 /api/contact 로 보내면 Worker 가 메일로 전달한다.
    ========================================================================== */
 (function () {
   "use strict";
 
-  var TEL = "02-6925-0516";
+  var TEL = "02-6925-0517";
 
   var form = document.getElementById("contactForm");
   var done = document.getElementById("formDone");
@@ -103,20 +66,20 @@
   }
 
   function markInvalid(el) {
-    var wrap = el.closest(".field");
+    var wrap = el.closest(".f");
     if (wrap) wrap.classList.add("field-invalid");
   }
 
   function failMessage() {
     return (
-      '전송에 실패했습니다. <a href="tel:0269250516">' + TEL +
+      '전송에 실패했습니다. <a href="tel:0269250517">' + TEL +
       "</a>으로 전화 주시면 바로 도와드리겠습니다."
     );
   }
 
   function setSending(sending) {
     btn.disabled = sending;
-    btn.textContent = sending ? "보내는 중" : "문의하기";
+    btn.textContent = sending ? "보내는 중" : "문의 보내기";
   }
 
   function val(id) {
@@ -138,7 +101,7 @@
 
     if (name.value.trim() === "") {
       markInvalid(name);
-      showError("담당자명을 입력해 주세요.");
+      showError("이름을 입력해 주세요.");
       name.focus();
       return;
     }
@@ -197,44 +160,5 @@
   form.addEventListener("input", function (e) {
     if (errBox.hidden) return;
     if (e.target.matches("input, textarea, select")) clearError();
-  });
-})();
-
-/* ==========================================================================
-   4. 서브메뉴 — 모바일에서 펼치고 접기
-   ========================================================================== */
-(function () {
-  "use strict";
-
-  var toggles = document.querySelectorAll(".sub-toggle");
-  if (!toggles.length) return;
-
-  function closeAll(except) {
-    for (var i = 0; i < toggles.length; i++) {
-      if (toggles[i] === except) continue;
-      var id = toggles[i].getAttribute("aria-controls");
-      var sub = document.getElementById(id);
-      if (sub) sub.classList.remove("is-open");
-      toggles[i].setAttribute("aria-expanded", "false");
-    }
-  }
-
-  for (var i = 0; i < toggles.length; i++) {
-    (function (t) {
-      t.addEventListener("click", function (e) {
-        e.preventDefault();
-        e.stopPropagation();
-        var sub = document.getElementById(t.getAttribute("aria-controls"));
-        if (!sub) return;
-        var open = sub.classList.toggle("is-open");
-        t.setAttribute("aria-expanded", open ? "true" : "false");
-        if (open) closeAll(t);
-      });
-    })(toggles[i]);
-  }
-
-  // 창을 넓히면 열려 있던 서브메뉴를 정리한다
-  window.addEventListener("resize", function () {
-    if (window.innerWidth > 1000) closeAll(null);
   });
 })();
