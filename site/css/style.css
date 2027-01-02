@@ -21,15 +21,15 @@ h1{font-size:30px;line-height:1.35;font-weight:700;margin-bottom:14px}
 /* 첫 화면. 네 칸이 맞물리고 차와 ERP 화면이 경계를 넘어 걸친다 */
 .mix{flex:1 1 0;min-height:420px;position:relative;overflow:hidden;background:#f2c230}
 .p{position:absolute;inset:0}
-.p-car{background:#f2c230;clip-path:polygon(0 0,35% 0,25% 100%,0 100%)}
-.p-truck{clip-path:polygon(35% 0,62% 0,52% 100%,25% 100%)}.p-truck video{position:absolute;left:24%;top:0;width:40%;height:100%;object-fit:cover;object-position:46% 50%}
+.p-car{background:#f2c230;clip-path:polygon(0 0,32% 0,22% 100%,0 100%)}
+.p-truck{clip-path:polygon(32% 0,65% 0,55% 100%,22% 100%)}.p-truck video{position:absolute;left:22%;top:0;width:43%;height:100%;object-fit:cover;object-position:54% 50%}
 .p-truck::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(20,10,0,.75),rgba(20,10,0,.3) 20%,transparent 34%)}
-.p-erp{background:#1f2c47;clip-path:polygon(62% 0,86% 0,76% 100%,52% 100%)}
-.p-fleet{background:#e2e5e8;clip-path:polygon(86% 0,100% 0,100% 100%,76% 100%)}.p-fleet img{position:absolute;left:78.5%;bottom:8%;width:22%;height:auto;mix-blend-mode:multiply}
-.win{position:absolute;left:57.5%;top:22%;width:25%}.win img{width:100%;height:auto}
-.ray{position:absolute;left:2%;bottom:3%;width:36%}.ray img{width:100%;height:auto}
+.p-erp{background:#1f2c47;clip-path:polygon(65% 0,87% 0,77% 100%,55% 100%)}
+.p-fleet{background:#e2e5e8;clip-path:polygon(87% 0,100% 0,100% 100%,77% 100%)}.p-fleet img{position:absolute;left:78.5%;bottom:8%;width:22%;height:auto;mix-blend-mode:multiply}
+.win{position:absolute;left:61.5%;top:22%;width:22%}.win img{width:100%;height:auto}
+.ray{position:absolute;left:1%;bottom:3%;width:29%}.ray img{width:100%;height:auto}
 .n{position:absolute;top:26px;font-size:clamp(23px,2.3vw,38px);line-height:1.2;font-weight:800;letter-spacing:-.02em;color:#111;text-decoration:none}.n:hover{text-decoration:underline;text-decoration-thickness:3px}
-.n-car{left:40px}.n-truck{left:36.5%;color:#fff}.n-erp{left:63.5%;color:#fff}.n-fleet{left:87%}
+.n-car{left:40px}.n-truck{left:33.5%;color:#fff}.n-erp{left:66.5%;color:#fff}.n-fleet{left:88%}
 .what{flex:none;display:grid;grid-template-columns:minmax(0,1.9fr) repeat(5,auto);gap:38px;align-items:center;padding:24px 40px 26px}
 .what h1{font-size:24px;line-height:1.4;margin:0}.what span{display:block;font-size:14px;color:#666;font-weight:400}.what a{font-weight:600;font-size:17px;text-decoration:none;white-space:nowrap}.what a:hover{text-decoration:underline}
 /* 사업영역 */
@@ -39,7 +39,7 @@ h1{font-size:30px;line-height:1.35;font-weight:700;margin-bottom:14px}
 .stage img,.stage video{display:block}
 .st-only{background:#f2c230}.st-only img{position:absolute;right:4%;bottom:5%;height:88%;width:auto;max-width:none}
 .ad{position:absolute;left:40px;top:50%;transform:translateY(-50%);font-size:clamp(50px,6.2vw,104px);font-weight:800;line-height:1.1;letter-spacing:-.03em;color:#111}.ad span{display:block;font-size:22px;font-weight:600;letter-spacing:0;margin-bottom:10px}
-.st-truck video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.st-truck{background:#8a7358}
+.st-truck video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.st-truck{background:#5f605f}
 .st-fleet{background:#e2e5e8}.st-fleet img{position:absolute;bottom:16%;width:27%;height:auto;mix-blend-mode:multiply}
 .st-fleet img:nth-child(1){left:1%}.st-fleet img:nth-child(2){left:25%}.st-fleet img:nth-child(3){left:50%;width:27%}.st-fleet img:nth-child(4){left:75%;width:24%}
 .st-carilo{background:#10299b}.st-carilo img{position:absolute;inset:0;margin:auto;max-width:86%;max-height:88%;width:auto;height:auto}

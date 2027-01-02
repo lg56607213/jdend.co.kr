@@ -34,7 +34,7 @@ SERVICES = [
      "onlycartalk.com", "https://www.onlycartalk.com", '<p class="ad"><span>저신용자 레이 장기렌트</span>보증금 0원</p>' + pic("ray-cut.webp", 926, 585)),
     ("truck", "마이트럭", "특장 화물차를 상담부터 리스, 할부까지 한 번에 진행합니다.",
      [("차종", "포터, 봉고, 특장차"), ("방식", "리스, 할부"), ("상담", TEL)],
-     "mytruck.kr", "https://mytruck.kr", film("truck", 1280, 440)),
+     "mytruck.kr", "https://mytruck.kr", film("truck", 1440, 540)),
     ("fleet", "플릿케어", "회사 차량을 대신 관리하고, 분기마다 사업장을 방문합니다.",
      [("대상", "법인"), ("관리 비용", "없음"), ("관리 항목", "정비, 보험, 만기")],
      "fleetcare.co.kr", "https://fleetcare.co.kr", pic("grandeur.webp", 273, 143) + pic("carnival.webp", 460, 258) + pic("staria.webp", 309, 137) + pic("sorento.webp", 460, 300)),
@@ -151,7 +151,7 @@ FIELD = {k: n for n, _, k in FIELDS}
 # 웹 결제를 제이디엔드 이름으로 받는 서비스. 회사소개 아래에 이름과 주소만 둔다
 ALSO = [("투데이히어로", "https://todayhero.co.kr"), ("코인인베스트", "https://www.coininvest.co.kr")]
 
-INDEX = ('<div class="mix"><div class="p p-truck" aria-hidden="true">' + film("truck", 1280, 440) + '</div>'
+INDEX = ('<div class="mix"><div class="p p-truck" aria-hidden="true">' + film("truck-sq", 800, 800) + '</div>'
          '<div class="p p-erp" aria-hidden="true"></div><div class="p p-fleet" aria-hidden="true">' + pic("carnival.webp", 460, 258) + '</div><div class="p p-car" aria-hidden="true"></div>'
          '<div class="win" aria-hidden="true">' + pic("erp.webp", 900, 700) + '</div><div class="ray" aria-hidden="true">' + pic("ray-cut.webp", 926, 585) + '</div>'
          '<a class="n n-car" href="/business#only">장기렌트</a><a class="n n-truck" href="/business#truck">특장 화물차</a>'

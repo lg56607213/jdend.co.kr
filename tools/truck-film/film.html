@@ -1,0 +1,78 @@
+<!DOCTYPE html><meta charset=utf-8><link rel=stylesheet href=pretendard.css><style>body{margin:0}canvas{display:block}</style><canvas id=c></canvas><script>
+const SQ=location.hash==='#sq',W=SQ?800:1440,H=SQ?800:540,c=document.getElementById('c');c.width=W;c.height=H;const x=c.getContext('2d');
+const I={};const load=n=>new Promise(r=>{const i=new Image();i.onload=()=>{I[n.split('.')[0]]=i;r()};i.src=n});
+window.ready=(async()=>{const q='탑제작상담점검리스사협의납품이후관리문짝등화고정길이높견적서1톤카고비월료하나로보험만기';for(const w of[600,700,800])await document.fonts.load(w+' 30px "Pretendard Variable"',q);await Promise.all(['cargo.png','shop.jpg','road.jpg'].map(load))})();
+const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),e=v=>{v=cl(v);return 1-Math.pow(1-v,3)},io=v=>{v=cl(v);return v*v*(3-2*v)};
+const G=(y0,y1,...s)=>{const g=x.createLinearGradient(0,y0,0,y1);s.forEach(([p,k])=>g.addColorStop(p,k));return g};
+// 트럭 좌표: 원본 사진 1152x564, 바퀴 바닥 y=488
+const S=SQ?.56:.74,CX=SQ?(425-617*.56):(850-617*.74),GY=SQ?640:470;
+function rr(a,b,w,h,r){x.beginPath();x.roundRect(a,b,w,h,r)}
+function bed(){x.beginPath();x.moveTo(519,100);x.lineTo(1100,100);x.lineTo(1100,356);x.lineTo(541,356);x.lineTo(541,300);x.lineTo(527,290);x.lineTo(519,160);x.closePath()}
+function deck(){x.fillStyle='#2b2e31';x.fillRect(541,340,546,20);x.fillStyle='#8f969b';x.fillRect(541,340,546,5)}
+function box(p){ // p 0~1: 조립 정도
+ const a=e(p*2.2),r=e((p-.42)*2.4),d=e((p-.7)*3.4);
+ if(a<=0)return;const dy=-(1-a)*420;
+ x.save();x.translate(0,dy);
+ const X=548,Y=44,w=540,h=310;
+ rr(X,Y,w,h,5);x.fillStyle=G(Y,Y+h,[0,'#fbfcfc'],[.45,'#eceeef'],[.8,'#d5d9dc'],[1,'#bcc1c5']);x.fill();
+ x.save();rr(X,Y,w,h,5);x.clip();
+ const g=x.createLinearGradient(X,Y,X+w,Y+h);g.addColorStop(.2,'rgba(255,255,255,0)');g.addColorStop(.42,'rgba(255,255,255,.55)');g.addColorStop(.52,'rgba(255,255,255,0)');g.addColorStop(1,'rgba(70,85,100,.14)');x.fillStyle=g;x.fillRect(X,Y,w,h);
+ for(const q of[135,270,405]){x.fillStyle='rgba(60,70,80,.20)';x.fillRect(X+q,Y+12,1.4,h-26);x.fillStyle='rgba(255,255,255,.8)';x.fillRect(X+q+1.5,Y+12,1,h-26)}
+ x.restore();
+ const al=(a,b,w,h,v)=>{const q=v?x.createLinearGradient(a,0,a+w,0):G(b,b+h,[0,'#eef0f1'],[.35,'#c4c9cc'],[.7,'#9ca3a8'],[1,'#7f868b']);if(v){q.addColorStop(0,'#aeb4b8');q.addColorStop(.4,'#f0f2f3');q.addColorStop(1,'#8e959a')}x.fillStyle=q;rr(a,b,w,h,2);x.fill()};
+ al(X,Y+h-15,w,15);al(X,Y,11,h,1);al(X+w-12,Y,12,h,1);
+ x.fillStyle='rgba(70,78,85,.55)';for(let k=0;k<27;k++){x.beginPath();x.arc(X+16+k*19.6,Y+h-7.5,1.5,0,7);x.fill()}
+ x.restore();
+ // 지붕 레일
+ if(r>0){x.save();x.globalAlpha=cl(r*2);x.translate(0,-(1-r)*190);x.fillStyle=G(36,52,[0,'#f7f8f8'],[.5,'#c9ced1'],[1,'#8d9499']);rr(544,37,548,15,4);x.fill();
+ // 운전석 위 바람막이
+ x.beginPath();x.moveTo(372,131);x.bezierCurveTo(425,112,470,66,541,50);x.lineTo(541,140);x.lineTo(500,133);x.lineTo(470,127);x.closePath();x.fillStyle=G(50,140,[0,'#ffffff'],[.6,'#e3e6e8'],[1,'#b6bcc0']);x.fill();x.strokeStyle='rgba(70,80,90,.35)';x.lineWidth=1.2;x.stroke();x.restore()}
+ // 옆문, 경첩, 손잡이, 등
+ if(d>0){x.save();x.globalAlpha=d;x.strokeStyle='#8b9297';x.lineWidth=3;rr(838,66,118,262,4);x.stroke();x.strokeStyle='rgba(255,255,255,.8)';x.lineWidth=1;rr(841,69,112,256,3);x.stroke();
+ x.fillStyle='#70777c';for(const y of[92,190,290]){rr(828,y,26,11,2);x.fill()}
+ x.fillStyle='#4a5055';rr(928,176,9,62,3);x.fill();rr(918,200,26,9,2);x.fill();
+ for(const q of[566,700,816,980,1066]){x.fillStyle='#e8860c';rr(q,343,13,7,2);x.fill();x.fillStyle='rgba(255,220,140,.9)';x.fillRect(q+2,344,6,2)}
+ x.fillStyle='#b3201c';rr(1081,310,8,26,2);x.fill();x.restore()}
+}
+function truck(o){const{p=0,spin=0,lift=0,sweep=-1}=o;
+ x.save();x.translate(CX,GY-488*S);x.scale(S,S);
+ // 그림자
+ x.save();x.filter='blur(9px)';x.fillStyle='rgba(0,0,0,.62)';x.beginPath();x.ellipse(620,486,500,12,0,0,7);x.fill();x.filter='blur(3px)';x.fillStyle='rgba(0,0,0,.7)';for(const q of[362,883]){x.beginPath();x.ellipse(q,487,56,6,0,0,7);x.fill()}x.restore();
+ x.translate(0,lift);
+ // 짐칸을 뺀 차
+ if(p>0){x.save();x.beginPath();x.rect(0,0,1152,564);x.moveTo(519,100);x.lineTo(541,356);x.lineTo(1100,356);x.lineTo(1100,100);x.closePath();x.clip('evenodd');x.drawImage(I.cargo,0,0);x.restore();
+  deck();const q=e(p*3.2);if(q<1){x.save();x.globalAlpha=1-q;x.translate(0,-q*130);bed();x.clip();x.drawImage(I.cargo,0,0);x.restore()}
+  box((p-.18)/.82)}
+ else x.drawImage(I.cargo,0,0);
+ // 바퀴
+ for(const[a,b,r]of[[362,430,43],[883,437,38]]){x.save();x.beginPath();x.arc(a,b,r,0,7);x.clip();x.translate(a,b);if(spin){for(let k=0;k<5;k++){x.globalAlpha=1/(k+1);x.save();x.rotate(-spin-k*.16);x.drawImage(I.cargo,-a,-b);x.restore()}}x.restore()}
+ if(sweep>=0&&sweep<=1){x.save();x.globalCompositeOperation='soft-light';const u=400+sweep*850,g=x.createLinearGradient(u-130,0,u+130,0);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.5,'rgba(255,255,255,1)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.beginPath();x.rect(548,38,540,316);x.fill();x.restore()}
+ x.restore()}
+function shop(z=1){const k=(SQ?1.1:.9)*z,y=GY-44*(SQ?1:.8)-610*k;x.drawImage(I.shop,(W-1600*k)/2,y,1600*k,900*k);if(y>0){x.fillStyle='#8d8f8d';x.fillRect(0,0,W,y+1)}}
+function road(o){const k=SQ?1:.78,w=2400*k,y=GY-60*k-610*k;x.fillStyle='#adc2d4';x.fillRect(0,0,W,H);let q=(o%w)-w;for(;q<W;q+=w)x.drawImage(I.road,q,y,w+1,900*k);x.fillStyle='rgba(255,255,255,.75)';}
+const F=(s,w=700)=>x.font=`${w} ${s}px "Pretendard Variable"`;
+function cap(t,a,dark){ // 단계 이름
+ x.save();x.globalAlpha=e(a*3);const y=SQ?232:150,L=SQ?[t.join(' ')]:t;
+ if(SQ){F(54,800);x.textAlign='center';x.shadowColor='rgba(0,0,0,.55)';x.shadowBlur=16;x.fillStyle='#fff';x.fillText(L[0],430,y)}
+ else{F(56,800);x.shadowColor='rgba(0,0,0,.45)';x.shadowBlur=14;x.fillStyle='#fff';L.forEach((s,i)=>x.fillText(s,226,y+i*68))}
+ x.restore()}
+const P=(a,b)=>[CX+a*S,GY-488*S+b*S];
+function tag(a,b,t,v,dx,dy){if(v<=0)return;const[u,w]=P(a,b),k=e(v*2.5),f=SQ?30:25;x.save();x.globalAlpha=k;x.strokeStyle='#111';x.lineWidth=3;x.beginPath();x.arc(u,w,11,0,7);x.stroke();x.fillStyle='#f2c230';x.beginPath();x.arc(u,w,9.5,0,7);x.fill();const q=u+dx*k,z=w+dy*k;x.beginPath();x.moveTo(u+Math.sign(dx)*8,w+Math.sign(dy)*8);x.lineTo(q,z);x.stroke();F(f,700);const m=x.measureText(t).width,bw=m+f*1.9,bh=f*1.65,l=dx<0?q-bw:q;x.fillStyle='#111';x.fillRect(l,z-bh/2,bw,bh);x.fillStyle='#fff';x.fillText(t,l+f*.45,z+f*.36);
+ x.strokeStyle='#f2c230';x.lineWidth=f*.15;x.lineCap='round';x.lineJoin='round';const h=e((v-.25)*4),sx=l+m+f*.78;x.beginPath();x.moveTo(sx,z);if(h>0)x.lineTo(sx+f*.22*cl(h*2),z+f*.24*cl(h*2));if(h>.5)x.lineTo(sx+f*.22+f*.45*(h*2-1),z+f*.24-f*.55*(h*2-1));x.stroke();x.restore()}
+function line(a,b,c2,d,v){x.beginPath();x.moveTo(a,b);x.lineTo(a+(c2-a)*v,b+(d-b)*v);x.stroke()}
+function s1(t){shop(1+t*.006);truck({});x.save();x.translate(CX,GY-488*S);x.scale(S,S);x.strokeStyle='#f2c230';x.lineWidth=4.5;x.fillStyle='#f2c230';
+ const v=io((t-.5)/1),q=io((t-1.3)/1);if(v>0){x.setLineDash([15,10]);const per=2*(540+235);x.beginPath();x.rect(548,42,540,235);x.save();x.beginPath();x.rect(540,34,560*v,256);x.clip();x.strokeRect(548,42,540,235);x.restore();x.setLineDash([])}
+ if(q>0){x.lineWidth=3.5;line(548,14,1088,14,q);line(548,4,548,24,1);if(q>.98)line(1088,4,1088,24,1);line(1112,42,1112,277,q);line(1102,42,1122,42,1);if(q>.98)line(1102,277,1122,277,1);x.globalAlpha=q;F(SQ?42:34,700);x.textAlign='center';x.fillText('길이',818,SQ?-4:3);x.textAlign='left';x.fillText('높이',1000,178)}
+ x.restore();cap(['탑 제작','상담'],t)}
+function s2(t){shop(1.02+t*.006);truck({p:cl(t/2.7)});cap(['탑 제작'],t)}
+function s3(t){shop(1.04);truck({p:1,sweep:t/1.8});cap(['점검'],t);tag(897,160,'문짝',t-.5,SQ?-50:-60,SQ?-62:-40);tag(1085,322,'등화',t-.95,SQ?-50:-90,SQ?-28:40);tag(600,345,'고정',t-1.4,SQ?-34:-70,SQ?-40:50)}
+function s4(t){x.save();x.filter='blur(7px) brightness(.72)';shop(1.05);truck({p:1});x.restore();cap(['리스사','협의'],t);
+ const k=e(t*1.5),w=SQ?440:470,h=SQ?300:330,l=SQ?210:620,y=(SQ?300:100)+(1-k)*120;x.save();x.globalAlpha=cl(k*1.5);x.shadowColor='rgba(0,0,0,.45)';x.shadowBlur=34;x.shadowOffsetY=14;x.fillStyle='#fdfdfb';x.fillRect(l,y,w,h);x.shadowColor='transparent';x.fillStyle='#111';F(26,800);x.fillText('리스 견적서',l+30,y+50);x.fillRect(l+30,y+68,w-60,2);
+ [['1톤 카고',.5],['탑 제작비',.9]].forEach(([n,a],i)=>{const v=e((t-a)*2.5);if(v<=0)return;x.globalAlpha=v;F(27,600);x.fillStyle='#333';x.fillText(n,l+30,y+116+i*48);x.strokeStyle='#1c7a45';x.lineWidth=4;x.beginPath();x.moveTo(l+w-62,y+106+i*48);x.lineTo(l+w-53,y+115+i*48);x.lineTo(l+w-35,y+93+i*48);x.stroke()});
+ const v=e((t-1.4)*2.2);if(v>0){x.globalAlpha=v;x.fillStyle='#f2c230';x.fillRect(l+30,y+h-106,(w-60)*v,70);x.fillStyle='#111';F(SQ?29:30,800);x.fillText('월 리스료 하나로',l+50,y+h-60)}x.restore()}
+function s5(t){const o=900*Math.pow(cl(t/1.2),2)*.6+Math.max(0,t-1.2)*1500+ t*200;road(o);truck({p:1,spin:o/46,lift:Math.sin(t*21)*1.3+Math.sin(t*33)*.8});cap(['납품'],t)}
+function s6(t){shop(1.03+t*.006);truck({p:1});cap(['이후 관리'.split(' ')[0],'관리'],t);tag(362,430,'정비',t-.4,SQ?40:-60,-30);tag(470,190,'보험',t-.85,SQ?-90:-95,SQ?-22:-10);tag(960,120,'만기',t-1.3,SQ?-60:70,SQ?-70:-52)}
+const T=[[s1,0,3.3],[s2,3.3,6.9],[s3,6.9,9.9],[s4,9.9,13.1],[s5,13.1,16.5],[s6,16.5,19.8]];window.LEN=19.8;
+window.draw=t=>{for(let i=0;i<T.length;i++){const[f,a,b]=T[i];if(t>=a&&t<b){x.globalAlpha=1;f(t-a);const n=T[(i+1)%T.length],r=(t-(b-.25))/.25;
+ if(r>0&&i!==0){const o=document.createElement('canvas');o.width=W;o.height=H;o.getContext('2d').drawImage(c,0,0);x.save();n[0](0);x.restore();x.globalAlpha=1-r;x.drawImage(o,0,0);x.globalAlpha=1}}}}
+</script>
